@@ -2488,16 +2488,21 @@
       // Nothing finished yet today at all — nothing to explain, just stay hidden.
       if(!today.finishedCount){ wrap.style.display = "none"; wrap.innerHTML = ""; return; }
       // Something finished, but none of it had a real, usable Start Time —
-      // show WHY instead of silently disappearing, so this doesn't look
-      // like a broken feature. The fix on the sheet side is: make sure
-      // Start Prep + Start Time get filled in for each batch.
+      // show a soft, blame-free placeholder instead of silently
+      // disappearing (so it doesn't look broken) or naming the data gap
+      // out loud (this banner is visible to the whole floor, not just
+      // management — keep it low-key). The real reason is still available
+      // to whoever's troubleshooting via the title attribute (hover/long-
+      // press tooltip) rather than the visible text.
       wrap.style.display = "";
       wrap.innerHTML =
-        '<div class="panel-card" style="background:var(--gray-tint); padding:14px 16px; display:flex; align-items:center; gap:12px;">'
+        '<div class="panel-card" style="background:var(--gray-tint); padding:14px 16px; display:flex; align-items:center; gap:12px;" title="'
+          + escapeHtml(today.finishedCount + ' batch' + (today.finishedCount===1?'':'es') + ' finished today, but Start Time wasn\'t recorded on the sheet for ' + (today.missingTimingCount===1?'it':'them') + ' yet.')
+          + '">'
           + '<div style="font-size:26px; line-height:1;">🏁</div>'
           + '<div style="flex:1; min-width:0;">'
-            + '<div style="font-size:12px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--text-dim);">Station Race — Not Enough Timing Data</div>'
-            + '<div style="font-size:13.5px; color:var(--text-dim);">' + today.finishedCount + ' batch' + (today.finishedCount===1?'':'es') + ' finished today, but Start Time wasn\'t recorded for ' + (today.missingTimingCount===1?'it':'them') + ' — make sure Start Prep and Start Time are filled in on the sheet so the race can calculate a real pace.</div>'
+            + '<div style="font-size:12px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--text-dim);">Station Race</div>'
+            + '<div style="font-size:13.5px; color:var(--text-dim);">Gathering data for today\'s race…</div>'
           + '</div>'
         + '</div>';
       return;
