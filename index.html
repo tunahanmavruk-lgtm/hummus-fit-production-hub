@@ -6,23 +6,42 @@
 <title>Hummus Fit Production Hub</title>
 <style>
   :root{
-    --bg:#f4f5f7;
+    /* Brand palette, sampled directly from the myhummusfit.com logo and
+       live site (teal headline/cart accent, orange CTA-button accent) —
+       not a guess, these are the actual rendered colors. --blue/--green/
+       --amber/--red variable NAMES are kept as-is on purpose (every
+       component rule below still references them) so this reskin is a
+       values-only change — zero risk of breaking a JS hook that only
+       ever touches class names and ids, never these CSS variables. */
+    --bg:#f6f8f7;
     --card:#ffffff;
-    --border:#e3e5ea;
+    --card-glass:rgba(255,255,255,.72);
+    --border:#e5e9e5;
     --text:#111827;
     --text-dim:#6b7280;
     --text-faint:#9aa1ad;
-    --blue:#3b62f6;
-    --blue-dark:#2947c9;
-    --blue-tint:#eaefff;
+    /* Brand teal — navigation, links, "in progress", secondary accents */
+    --blue:#0e8c82;
+    --blue-dark:#0a655e;
+    --blue-tint:#e2f3f1;
+    /* Status green stays semantic ("finished") — untouched on purpose so
+       staff who already read green=done aren't relearning a color */
     --green:#16a34a;
     --green-tint:#e7f7ed;
     --amber:#b8860b;
     --amber-tint:#fdf3d9;
-    --gray-tint:#eef0f3;
+    --gray-tint:#eef1ee;
     --red:#dc2626;
     --red-tint:#fde8e8;
-    --radius:16px;
+    /* Brand orange — the site's own "do this now" CTA color (BUILD YOUR
+       BOX). Used for the primary action buttons on this hub: Start,
+       Complete, Confirm — the touchscreen equivalent of that button. */
+    --orange:#e8672c;
+    --orange-dark:#c04f1d;
+    --orange-tint:#fdece2;
+    --radius:20px;
+    --shadow-card:0 1px 2px rgba(17,24,39,.04), 0 6px 16px rgba(17,24,39,.06);
+    --shadow-pop:0 4px 10px rgba(17,24,39,.08), 0 14px 28px rgba(17,24,39,.10);
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -40,12 +59,16 @@
 
   #app{ display:flex; flex-direction:column; min-height:100vh; }
 
-  /* ===== Header ===== */
+  /* ===== Header — frosted glass, matches the "chrome" (not the data
+     cards below, which stay solid/opaque for on-floor legibility) ===== */
   header{
-    background:var(--card);
+    background:var(--card-glass);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    backdrop-filter:blur(18px) saturate(160%);
     padding:16px 20px;
     display:flex; align-items:center; justify-content:space-between; gap:12px;
     border-bottom:1px solid var(--border);
+    box-shadow:var(--shadow-card);
     position:sticky; top:0; z-index:30;
   }
   .brand{ display:flex; align-items:center; gap:12px; }
@@ -58,18 +81,19 @@
   #clock{ text-align:right; font-size:12px; color:var(--text-dim); line-height:1.3; }
   #clock .time{ font-size:18px; font-weight:700; color:var(--text); }
   .icon-btn{
-    background:var(--gray-tint); color:var(--text);
-    border-radius:10px; padding:9px 13px; font-size:14px; font-weight:600;
+    background:rgba(14,140,130,.08); color:var(--text);
+    border-radius:999px; padding:9px 15px; font-size:14px; font-weight:600;
   }
-  .icon-btn:active{ background:var(--border); }
+  .icon-btn:active{ background:rgba(14,140,130,.18); }
   #syncStatus{
-    font-size:11px; padding:4px 9px; border-radius:20px; font-weight:700;
+    font-size:11px; padding:5px 11px; border-radius:999px; font-weight:700;
     background:var(--gray-tint); display:inline-flex; align-items:center; gap:6px; color:var(--text-dim);
+    border:1px solid var(--border);
   }
   #syncStatus .dot{ width:7px; height:7px; border-radius:50%; background:var(--text-faint); }
-  #syncStatus.live .dot{ background:var(--green); }
-  #syncStatus.offline .dot{ background:var(--red); }
-  #syncStatus.syncing .dot{ background:var(--amber); }
+  #syncStatus.live .dot{ background:var(--green); box-shadow:0 0 0 3px var(--green-tint); }
+  #syncStatus.offline .dot{ background:var(--red); box-shadow:0 0 0 3px var(--red-tint); }
+  #syncStatus.syncing .dot{ background:var(--amber); box-shadow:0 0 0 3px var(--amber-tint); }
 
   /* ===== KPI bar ===== */
   #kpiBar{ padding:16px 16px 4px; }
@@ -79,7 +103,7 @@
   @media (min-width:700px){ .kpi-grid{ grid-template-columns:repeat(4,1fr); } }
   .kpi-tile{
     background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
-    padding:14px 16px;
+    padding:14px 16px; box-shadow:var(--shadow-card);
   }
   .kpi-tile .kpi-label{ font-size:13px; color:var(--text-dim); margin-bottom:4px; }
   .kpi-tile .kpi-value{ font-size:26px; font-weight:800; color:var(--text); line-height:1.1; }
@@ -89,25 +113,26 @@
 
   .goal-row{
     background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
-    padding:14px 16px; margin-bottom:16px;
+    padding:14px 16px; margin-bottom:16px; box-shadow:var(--shadow-card);
   }
   .goal-row .goal-head{ display:flex; justify-content:space-between; font-size:13px; color:var(--text-dim); margin-bottom:8px; }
-  .goal-bar-track{ height:12px; border-radius:20px; background:var(--gray-tint); overflow:hidden; }
-  .goal-bar-fill{ height:100%; background:var(--blue); border-radius:20px; transition:width .3s; }
+  .goal-bar-track{ height:12px; border-radius:999px; background:var(--gray-tint); overflow:hidden; }
+  .goal-bar-fill{ height:100%; background:linear-gradient(90deg, var(--blue), var(--orange)); border-radius:999px; transition:width .3s; }
 
-  /* ===== Nav Tabs (pill style) ===== */
+  /* ===== Nav Tabs — glass pill segmented control ===== */
   nav#tabs{
     display:flex; gap:8px; padding:0 16px 14px; overflow-x:auto;
   }
   nav#tabs button{
-    flex:none; background:var(--card); color:var(--text-dim); border:1px solid var(--border);
-    padding:12px 18px; font-size:14.5px; font-weight:700; border-radius:12px; white-space:nowrap;
+    flex:none; background:rgba(255,255,255,.6); color:var(--text-dim); border:1px solid var(--border);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    padding:12px 18px; font-size:14.5px; font-weight:700; border-radius:999px; white-space:nowrap;
     display:flex; align-items:center; gap:6px;
   }
   nav#tabs button .count{
-    background:var(--gray-tint); color:var(--text); border-radius:20px; padding:1px 8px; font-size:12px;
+    background:var(--gray-tint); color:var(--text); border-radius:999px; padding:1px 8px; font-size:12px;
   }
-  nav#tabs button.active{ background:var(--blue); color:#fff; border-color:var(--blue); }
+  nav#tabs button.active{ background:var(--blue); color:#fff; border-color:var(--blue); box-shadow:var(--shadow-pop); }
   nav#tabs button.active .count{ background:rgba(255,255,255,.25); color:#fff; }
 
   /* ===== Main ===== */
@@ -123,13 +148,14 @@
   .station-card{
     background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
     padding:16px; display:flex; flex-direction:column; gap:8px; min-height:140px; text-align:left;
+    box-shadow:var(--shadow-card); transition:box-shadow .15s, transform .15s;
   }
-  .station-card:active{ background:var(--gray-tint); }
+  .station-card:active{ background:var(--gray-tint); box-shadow:none; transform:scale(.98); }
   .station-card .st-num{ font-size:13px; font-weight:800; color:var(--blue); letter-spacing:.4px; }
   .station-card .st-crew{ font-size:13.5px; color:var(--text-dim); }
   .station-card .st-meals{ font-size:12.5px; color:var(--text-faint); margin-top:auto; }
   .station-card .st-badges{ display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
-  .badge{ font-size:11px; font-weight:800; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.3px; }
+  .badge{ font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.3px; border:1px solid transparent; }
   .badge.notstarted{ background:var(--gray-tint); color:var(--text-dim); }
   .badge.inprogress{ background:var(--blue-tint); color:var(--blue-dark); }
   .badge.packaging{ background:var(--amber-tint); color:var(--amber); }
@@ -137,18 +163,18 @@
 
   /* Operating panel */
   .back-link{ display:inline-flex; align-items:center; gap:6px; color:var(--blue); font-weight:700; font-size:14.5px; margin-bottom:14px; }
-  .panel-card{ background:var(--card); border:1px solid var(--border); border-radius:20px; padding:20px; margin-bottom:16px; }
+  .panel-card{ background:var(--card); border:1px solid var(--border); border-radius:24px; padding:20px; margin-bottom:16px; box-shadow:var(--shadow-card); }
   .panel-head{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px; }
   .panel-head h2{ margin:0; font-size:20px; }
   .panel-meal-name{ font-size:15px; color:var(--text-dim); margin-bottom:16px; }
-  .pill-status{ font-size:12px; font-weight:800; padding:5px 12px; border-radius:20px; white-space:nowrap; }
+  .pill-status{ font-size:12px; font-weight:800; padding:6px 14px; border-radius:999px; white-space:nowrap; }
   .pill-status.notstarted{ background:var(--gray-tint); color:var(--text-dim); }
   .pill-status.inprogress{ background:var(--blue-tint); color:var(--blue-dark); }
   .pill-status.packaging{ background:var(--amber-tint); color:var(--amber); }
   .pill-status.finished{ background:var(--green-tint); color:var(--green); }
 
   .stat-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
-  .stat-box{ border:1px solid var(--border); border-radius:14px; padding:12px 14px; }
+  .stat-box{ border:1px solid var(--border); border-radius:18px; padding:12px 14px; background:var(--gray-tint); }
   .stat-box .stat-label{ font-size:12px; color:var(--text-dim); margin-bottom:4px; }
   .stat-box .stat-value{ font-size:19px; font-weight:800; }
   .stat-box input.target-input{
@@ -157,15 +183,20 @@
   }
   .stat-box input.target-input:focus{ outline:none; }
 
-  .btn{ padding:15px 20px; border-radius:12px; font-weight:800; font-size:16px; min-height:54px; text-align:center; }
-  .btn.primary{ background:var(--blue); color:#fff; flex:1; }
-  .btn.primary:active{ background:var(--blue-dark); }
-  .btn.outline{ background:var(--card); color:var(--text); border:1px solid var(--border); }
+  /* Primary action buttons use the brand's own CTA orange (sampled from
+     "BUILD YOUR BOX" on myhummusfit.com) — teal stays for navigation/
+     branding, orange means "do this now," matching the live site's own
+     two-tone convention. Full pill radius throughout, matching the
+     site's rounded button language. */
+  .btn{ padding:15px 20px; border-radius:999px; font-weight:800; font-size:16px; min-height:54px; text-align:center; box-shadow:var(--shadow-card); }
+  .btn.primary{ background:var(--orange); color:#fff; flex:1; }
+  .btn.primary:active{ background:var(--orange-dark); box-shadow:none; }
+  .btn.outline{ background:var(--card); color:var(--text); border:2px solid var(--border); box-shadow:none; }
   .btn.outline:active{ background:var(--gray-tint); }
   .btn.green{ background:var(--green); color:#fff; }
-  .btn.green:active{ background:#0f7c37; }
+  .btn.green:active{ background:#0f7c37; box-shadow:none; }
   .btn.full{ width:100%; }
-  .btn:disabled{ opacity:.4; }
+  .btn:disabled{ opacity:.4; box-shadow:none; }
   .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
   .btn-row .btn{ flex:1; min-width:140px; }
 
@@ -185,7 +216,7 @@
   .bottom-summary .stat-box{ text-align:left; }
 
   /* Meal cards (Packaging / Finished / Quality lists) */
-  .meal-card{ background:var(--card); border:1px solid var(--border); border-left:5px solid var(--text-faint); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+  .meal-card{ background:var(--card); border:1px solid var(--border); border-left:5px solid var(--text-faint); border-radius:18px; padding:14px 16px; margin-bottom:12px; box-shadow:var(--shadow-card); }
   .meal-card.stage-not_started{ border-left-color:var(--text-faint); }
   .meal-card.stage-in_progress{ border-left-color:var(--blue); }
   .meal-card.stage-packaging{ border-left-color:var(--amber); }
@@ -193,7 +224,7 @@
   .meal-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
   .meal-name{ font-size:16px; font-weight:800; }
   .meal-meta{ font-size:12.5px; color:var(--text-dim); margin-top:3px; }
-  .meal-stage-label{ font-size:11.5px; font-weight:800; text-transform:uppercase; padding:4px 9px; border-radius:20px; white-space:nowrap; }
+  .meal-stage-label{ font-size:11.5px; font-weight:800; text-transform:uppercase; padding:5px 11px; border-radius:999px; white-space:nowrap; }
   .stage-not_started .meal-stage-label{ background:var(--gray-tint); color:var(--text-dim); }
   .stage-in_progress .meal-stage-label{ background:var(--blue-tint); color:var(--blue-dark); }
   .stage-packaging .meal-stage-label{ background:var(--amber-tint); color:var(--amber); }
@@ -201,23 +232,25 @@
   .units-row{ display:flex; gap:10px; align-items:center; margin-top:12px; }
   .units-row input[type=number]{
     flex:1; min-width:0; font-size:20px; font-weight:800; text-align:center; padding:12px;
-    border-radius:12px; border:1px solid var(--border); background:var(--gray-tint); color:var(--text);
+    border-radius:14px; border:1px solid var(--border); background:var(--gray-tint); color:var(--text);
   }
   .units-row input[type=number]:focus{ outline:2px solid var(--blue); }
 
   /* Modal (settings) */
   .modal{ position:fixed; inset:0; background:rgba(15,17,20,.45); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
   .modal.hidden{ display:none; }
-  .modal-sheet{ background:var(--card); width:100%; max-width:720px; border-radius:20px 20px 0 0; padding:20px; max-height:88vh; overflow-y:auto; }
+  .modal-sheet{ background:var(--card); width:100%; max-width:720px; border-radius:28px 28px 0 0; padding:20px; max-height:88vh; overflow-y:auto; box-shadow:var(--shadow-pop); }
   .modal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
   .modal-head h2{ margin:0; font-size:19px; }
-  .close-x{ background:var(--gray-tint); color:var(--text); border-radius:50%; width:38px; height:38px; font-size:18px; }
+  .close-x{ background:var(--gray-tint); color:var(--text); border-radius:50%; width:38px; height:38px; font-size:18px; border:none; }
+  .close-x:active{ background:var(--red-tint); color:var(--red); }
 
   .field{ margin-bottom:14px; }
   .field label{ display:block; font-size:12.5px; font-weight:700; color:var(--text-dim); margin-bottom:6px; }
   .field input[type=text], .field input[type=number], .field input[type=time], .field textarea{
-    width:100%; padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14.5px;
+    width:100%; padding:11px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14.5px;
   }
+  .field input:focus, .field textarea:focus{ outline:2px solid var(--blue); }
   .field textarea{ min-height:80px; font-family:monospace; font-size:12px; }
   .field .help{ font-size:12px; color:var(--text-faint); margin-top:4px; }
   .settings-section{ border-top:1px solid var(--border); padding-top:14px; margin-top:14px; }
@@ -229,13 +262,14 @@
 
   .toast{
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
-    background:var(--text); color:#fff; padding:12px 20px; border-radius:30px;
+    background:var(--text); color:#fff; padding:12px 20px; border-radius:999px;
     font-size:14px; font-weight:700; z-index:100; opacity:0; transition:opacity .25s; pointer-events:none; max-width:90%; text-align:center;
+    box-shadow:var(--shadow-pop);
   }
   .toast.show{ opacity:1; }
 
   /* Quality / Help / Training */
-  .q-row{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
+  .q-row{ background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px 16px; margin-bottom:10px; box-shadow:var(--shadow-card); }
   .q-actions{ display:flex; gap:8px; margin-top:10px; }
   .q-actions .btn{ flex:1; min-height:44px; font-size:14px; padding:10px; }
   .btn.pass{ background:var(--green-tint); color:var(--green); }
@@ -244,11 +278,38 @@
   .btn.selected.fail{ background:var(--red); color:#fff; }
   .log-entry{ display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
   .log-entry:last-child{ border-bottom:none; }
-  .help-station-btn{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; text-align:center; font-weight:700; }
+  .help-station-btn{ background:var(--card); border:1px solid var(--border); border-radius:18px; padding:16px; text-align:center; font-weight:700; box-shadow:var(--shadow-card); }
   .help-station-btn.flagged{ background:var(--red-tint); border-color:var(--red); color:var(--red); }
-  .training-item{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:10px; display:flex; align-items:flex-start; gap:12px; }
+  .training-item{ background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px 16px; margin-bottom:10px; display:flex; align-items:flex-start; gap:12px; box-shadow:var(--shadow-card); }
   .training-item input[type=checkbox]{ width:22px; height:22px; margin-top:2px; flex:none; }
   .training-item.done .t-text{ color:var(--text-faint); text-decoration:line-through; }
+
+  /* Packaging & Machine Crew SOP accordion */
+  .sop-section{ background:var(--card); border:1px solid var(--border); border-radius:18px; margin-bottom:10px; overflow:hidden; box-shadow:var(--shadow-card); }
+  .sop-head{
+    width:100%; display:flex; align-items:center; gap:12px; padding:16px; background:none; border:none;
+    font-size:15.5px; font-weight:800; color:var(--text); text-align:left;
+  }
+  .sop-section.open .sop-head{ background:var(--blue-tint); color:var(--blue-dark); }
+  .sop-icon{ font-size:20px; flex:none; }
+  .sop-title{ flex:1; }
+  .sop-chevron{ font-size:12px; color:var(--text-faint); flex:none; }
+  .sop-section.open .sop-chevron{ color:var(--blue-dark); }
+  .sop-body{ padding:2px 18px 16px 50px; }
+  .sop-steps{ margin:0; padding-left:18px; }
+  .sop-steps li{ font-size:14.5px; line-height:1.5; color:var(--text); margin-bottom:10px; }
+  .sop-steps li:last-child{ margin-bottom:0; }
+  .sop-disclaimer{
+    background:var(--amber-tint); color:#7a5b06; border:1px solid #f0d999; border-radius:14px;
+    padding:12px 14px; font-size:13px; line-height:1.5; margin-bottom:12px;
+  }
+  .sop-table-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table.sop-haccp-table{ border-collapse:collapse; width:100%; min-width:920px; font-size:12.5px; }
+  table.sop-haccp-table th, table.sop-haccp-table td{
+    border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; line-height:1.4;
+  }
+  table.sop-haccp-table th{ background:var(--blue-tint); color:var(--blue-dark); font-weight:800; white-space:nowrap; }
+  table.sop-haccp-table td:first-child, table.sop-haccp-table td:nth-child(2){ font-weight:700; }
 </style>
 </head>
 <body>
@@ -311,6 +372,7 @@
   <main>
     <!-- PRODUCTION VIEW -->
     <section class="view active" id="view-production">
+      <div id="stationRaceBanner" style="margin-bottom:16px;"></div>
       <div id="productionGrid">
         <div id="needsAttentionSection" style="display:none; margin-bottom:20px;">
           <div class="view-title" style="color:var(--red);">⚠ Needs Attention <span class="hint">Stuck longer than expected — likely a missed End Time or Inventory entry</span></div>
@@ -366,10 +428,15 @@
       <div class="settings-section"><h3>Flag a Station</h3><div id="helpStationGrid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;"></div></div>
     </section>
 
-    <!-- TRAINING VIEW (stub) -->
+    <!-- TRAINING VIEW -->
     <section class="view" id="view-training">
-      <div class="view-title">Training Reference <span class="hint">Placeholder content — swap in your real SOPs</span></div>
+      <div class="view-title">Training Reference <span class="hint">Shift checklist + full SOPs</span></div>
       <div id="trainingList"></div>
+      <div class="settings-section">
+        <h3>📦 Packaging &amp; Machine Crew — Full SOP &amp; HACCP Plan</h3>
+        <div class="sop-disclaimer">⚠ <strong>Draft, not validated.</strong> Written from general food-packaging best practices — not yet checked against your real equipment, suppliers, or shelf-life data. Have your food-safety lead (or PCQI/HACCP-trained team member) review and sign off on this — especially section 18 — before treating it as your official plan for an inspection.</div>
+        <div id="sopPackagingList"></div>
+      </div>
     </section>
   </main>
 </div>
@@ -401,6 +468,11 @@
         <label>Stale Batch Warning (hours)</label>
         <input type="number" step="0.5" min="0.5" id="cfgStaleHours" placeholder="5">
         <div class="help">Flags a meal that's sat In Progress or Packaging this long as "Needs Attention" — almost always a missed End Time or Inventory entry, not a real long batch. Never changes the meal's own data.</div>
+      </div>
+      <div class="field">
+        <label>Next-Day Rollover Time</label>
+        <input type="number" step="1" min="0" max="23" id="cfgRolloverHour" placeholder="22 (10pm)">
+        <div class="help">Hour of night (24h, e.g. 22 = 10pm) the dashboard starts showing tomorrow's tab so get-ahead prep isn't invisible until then.</div>
       </div>
     </div>
 
@@ -517,7 +589,15 @@
     // fabricated timestamp) — it only drives a visual "Needs Attention"
     // flag so a forgotten row gets noticed instead of sitting invisible
     // for a day (see the 2026-08-06 MsWendy Buff Nuggets incident).
-    staleThresholdHours: 5
+    staleThresholdHours: 5,
+    // Hour of day (24h, local time) after which the dashboard starts
+    // targeting TOMORROW's Station/Inventory tabs instead of today's — so
+    // get-ahead prep entered on tomorrow's tab shows up before the next
+    // shift starts, instead of sitting invisible until this rollover.
+    // Was hardcoded to 23 (11pm); moved to config and defaulted to 22
+    // (10pm) per Tony's request on 2026-08-24 — Sunday 10pm was still
+    // showing "no shift scheduled" under the old 11pm cutoff.
+    rolloverHour: 22
   };
   var DEFAULT_PLANNED_SHIFT_HOURS = 8; // last-resort fallback before any history has been recomputed
 
@@ -570,13 +650,16 @@
     noShiftToday: false,   // true when auto-lookup is active and today has no Station tab at all (e.g. a non-production day) — distinct from a sync error or manual-gid mode
     helpRequests: [],     // {station, time}
     trainingDone: {},      // id -> bool
+    sopOpen: { "sop-prep": true }, // id -> bool, which Packaging & Machine Crew SOP sections are expanded (first one open by default)
     recomputedHistory: null,       // filled in once by refreshMealHistoryFromSheets()
     recomputedHistoryFallback: null,
     recomputedShiftHours: null,    // average real start-to-last-finish span (hours) across recent days, from that same recompute
     recomputedShiftHoursSampleSize: 0,
+    recomputedStationStats: null,  // per-station historical speed for the Station Race view, filled in by the same recompute
+    recomputedStationDays: 0,
     historyRecomputeDone: false,
     historyRecomputeStatus: "Using built-in defaults",
-    preppedAhead: [],      // read-only snapshot of tomorrow's Station tab, for meals the crew already started/finished tonight ahead of time. NEVER merged into state.meals and NEVER counted in today's KPIs/goal — purely a visibility panel so "did that get-ahead entry save?" has an answer before the 11pm tab rollover. Refreshed by fetchPreppedAheadTomorrow(), same cadence as the main sync.
+    preppedAhead: [],      // read-only snapshot of tomorrow's Station tab, for meals the crew already started/finished tonight ahead of time. NEVER merged into state.meals and NEVER counted in today's KPIs/goal — purely a visibility panel so "did that get-ahead entry save?" has an answer before the config.rolloverHour tab rollover. Refreshed by fetchPreppedAheadTomorrow(), same cadence as the main sync.
     preppedAheadTabName: null
   };
 
@@ -589,6 +672,246 @@
     { id:"t3", text:"Check allergen labels match the meal being packaged." },
     { id:"t4", text:"Report any equipment issue immediately via Request Help — do not keep running a faulty machine." },
     { id:"t5", text:"Verify fridge temperature log before placing finished trays in cold storage." }
+  ];
+
+  // Full SOP + HACCP-style food safety plan for Packaging & Machine Crew —
+  // sealing + labeling, A to Z. Organized as collapsible sections so it
+  // reads well on a portrait touchscreen without forcing an enormous
+  // scroll. Edit the text below to match your REAL process, equipment, and
+  // supplier list — see the big warning banner rendered above this section
+  // in the Training view: this is a generic, best-practice starting draft,
+  // not a validated/signed-off plan. A section can be `steps` (numbered
+  // list, most sections) or `type:"table"` with `rows` (the HACCP hazard
+  // analysis section only) — the renderer branches on that.
+  var SOP_PACKAGING = [
+    {
+      id:"sop-scope",
+      icon:"📋",
+      title:"1. Scope, Purpose & Roles",
+      steps:[
+        "Scope: this SOP covers the Packaging & Machine Crew department — every step from receiving packaging materials through sealing, labeling, quality-checking, and moving finished, labeled trays into cold storage for shipment.",
+        "Purpose: to package and seal every meal consistently, safely, and correctly labeled — protecting both the customer and the business — every shift, regardless of who is running the line.",
+        "Machine Operator: runs the sealing machine, performs the changeover checks, and is the first line of defense for seal quality.",
+        "Labeler/Packer: verifies and applies labels, confirms date/lot codes, and does the physical seal inspection sampling.",
+        "Shift Lead / Manager: verifies this SOP is being followed, signs off on daily records, and is the point of escalation for anything this SOP tells crew to stop and flag.",
+        "Every crew member on this department is expected to know this entire SOP, not just their own station — cross-training is what keeps the line running when someone is out."
+      ]
+    },
+    {
+      id:"sop-prep",
+      icon:"🧤",
+      title:"2. Before You Start",
+      steps:[
+        "Wash and sanitize hands. Put on gloves and a hairnet before touching any tray, film, or label.",
+        "Confirm the sealing machine's temperature display has finished warming up and is holding steady at the set temp for your film type (check the posted temp chart taped to the machine).",
+        "Load the correct film roll for today's tray size — confirm width matches the tray, not just \"looks close.\"",
+        "Pull the label roll for the CURRENT meal being run. Never leave a label roll loaded from the previous meal — mismatched labels are a recall risk.",
+        "Wipe down the sealing plate and conveyor with sanitizer and let it air-dry before running product.",
+        "Visually inspect gloves, aprons, and any utensils for damage before use — a torn glove or frayed apron string is a foreign-material risk, not just a hygiene issue."
+      ]
+    },
+    {
+      id:"sop-receiving",
+      icon:"📦",
+      title:"3. Materials Receiving & Approved Packaging Supplies",
+      steps:[
+        "Only use film, trays, and labels from your approved supplier list — never substitute an unapproved material \"just for today,\" even in a shortage.",
+        "On receipt, inspect film and tray shipments for damage, moisture, pest activity, or a broken pallet wrap before moving them into storage.",
+        "Confirm the packaging material's own spec (food-grade, correct gauge/thickness) matches what's on the supplier's certificate of conformance on file — flag anything that looks different from the last shipment.",
+        "Store packaging film, trays, and label stock off the floor, away from chemicals/cleaning supplies, and in a dry area — packaging materials can absorb odors and moisture just like food can.",
+        "Rotate stock FIFO (first in, first out) — use older rolls of film/labels before newer ones so nothing sits long enough to degrade."
+      ]
+    },
+    {
+      id:"sop-seal",
+      icon:"🔥",
+      title:"4. Operating the Sealing Machine",
+      steps:[
+        "Place the filled tray squarely on the loading tray — off-center trays cause incomplete seals and film jams.",
+        "Run ONE test tray at the start of every meal changeover. Pull it back off the line and inspect the seal (section 7) before letting product run through unattended.",
+        "Keep hands, utensils, and loose sleeves clear of the seal head and conveyor at all times — never reach into the machine while it is cycling.",
+        "If the machine jams: hit the STOP/E-STOP first, then clear the jam. Never clear a jam on a machine that is still running.",
+        "Watch for film that is feeding crooked, wrinkling, or running low — pause and fix it before it produces a bad seal, don't wait for a full bad tray to come out."
+      ]
+    },
+    {
+      id:"sop-label",
+      icon:"🏷️",
+      title:"5. Labeling & Lot/Date Coding",
+      steps:[
+        "Confirm the label matches the meal name, allergens, and weight/date printed on today's recipe card BEFORE running the batch — not after.",
+        "Apply the label flat and centered, fully adhered at all four corners — no bubbles, no folded corners, no covering the seal edge.",
+        "Date-code and lot-code every label per your labeling standard (check the code against today's production date, not yesterday's leftover roll). The lot code is what lets a single bad batch be traced and pulled — it is not optional paperwork.",
+        "If the label printer is misprinting (smudged, wrong text, faded): stop, do not hand-apply a workaround — flag for help and fix the printer/ribbon first.",
+        "Never apply a label to a tray with a questionable seal (see section 7) — fix or reject the tray before it gets labeled and boxed."
+      ]
+    },
+    {
+      id:"sop-allergen",
+      icon:"🥜",
+      title:"6. Allergen Control & Cross-Contact Prevention",
+      steps:[
+        "Confirm the label's allergen statement matches the actual recipe for that batch — a label mismatch on an allergen is one of the most serious mistakes this department can make.",
+        "Run allergen-containing meals (dairy, egg, tree nut, etc. per your ingredient list) in a dedicated block where possible, and never let a non-allergen meal run immediately after an allergen meal without a full wipe-down of the tray-loading surface and conveyor first.",
+        "Never reuse a tray, utensil, or glove between an allergen meal and a non-allergen meal without a full changeover clean.",
+        "If a wrong label is discovered AFTER product has already been packaged, stop, do not release the tray, and flag the shift lead immediately — this is a hold-and-review situation, not a \"just relabel it\" situation.",
+        "Keep the current, department-approved allergen list posted at the station — recipes and allergens change, memory doesn't get updated automatically."
+      ]
+    },
+    {
+      id:"sop-qc",
+      icon:"✅",
+      title:"7. Seal & Label Quality Checks",
+      steps:[
+        "Pull and physically inspect a sample tray at minimum every 15–20 minutes during a run, and always on a changeover.",
+        "Check the full perimeter of the seal — press gently on the film; it should be taut with no lifting corners, no wrinkles crossing the seal line, and no visible gaps or \"fish-eyes.\"",
+        "Do a gentle squeeze/flex test on the sample tray — a proper seal will hold with no air leaking out and no film separating from the tray lip.",
+        "Reject and re-run any tray with: an incomplete seal, burnt/discolored film, a wrinkled seal line, a crooked or peeling label, or a wrong/missing date code.",
+        "Log any rejected batch in the Quality tab of this dashboard so it's tracked, and flag the station via Request Help if the SAME defect repeats on 2+ trays in a row — that means the machine needs attention, not just re-running trays."
+      ]
+    },
+    {
+      id:"sop-metal",
+      icon:"🧲",
+      title:"8. Metal Detection / Foreign Material Control (if equipped)",
+      steps:[
+        "If your line has a metal detector or checkweigher, every tray must pass through it — no tray gets hand-carried around the detector, ever, for any reason.",
+        "Verify the detector against your certified test wands (Fe/Non-Fe/Stainless) at the start of shift and after every changeover — record pass/fail. If it fails to reject a test wand, stop the line and flag for maintenance immediately.",
+        "Any tray rejected by the detector goes into a clearly marked hold bin — never back onto the line without root-cause review.",
+        "If there is currently no metal detector on this line, foreign-material control depends entirely on the visual seal/label inspection in section 7 and on equipment maintenance (section 14) — treat those steps as your primary defense and hold this section's checks as the plan for when a detector is installed.",
+        "Log detector test results and any rejections — this is exactly the kind of record a food safety inspection will ask to see."
+      ]
+    },
+    {
+      id:"sop-coldchain",
+      icon:"🌡️",
+      title:"9. Cold Chain & Temperature Control During Packaging",
+      steps:[
+        "Minimize the time a finished tray sits at room temperature between coming off the prep line and going through sealing/labeling — packaging is not a place for product to \"wait around.\"",
+        "Move sealed, labeled trays into cold storage promptly — do not let a full cart sit on the floor at the end of a run while other tasks get done first.",
+        "Spot-check and log product temperature per your posted schedule (not just the fridge's ambient temperature) — the fridge reading tells you the room is cold, not that the product itself is cold.",
+        "If a batch is found to have been out of temperature range longer than your posted limit, do not package/ship it — hold it and follow section 10.",
+        "Report any fridge/cold storage temperature alarm or deviation immediately, don't wait for the next scheduled check."
+      ]
+    },
+    {
+      id:"sop-nonconform",
+      icon:"🚫",
+      title:"10. Non-Conforming Product: Hold, Rework & Disposition",
+      steps:[
+        "Any tray that fails a seal, label, allergen, temperature, or metal-detection check gets physically separated into a clearly marked HOLD area — not left mixed in with good product.",
+        "Tag every held tray with what failed, when, and who found it.",
+        "Rework (re-sealing, re-labeling) is only allowed for defects that don't involve a food-safety hazard (e.g., a cosmetic seal wrinkle) — anything involving a wrong allergen label, a suspected foreign-material find, or a temperature-abuse issue gets escalated to the shift lead for a hold/discard decision, not reworked on the floor.",
+        "Never dispose of or rework held product without it being logged — the record is what shows the problem was caught and controlled, which is exactly what protects the business.",
+        "A repeat non-conformance (same defect, same shift) is a signal to stop and troubleshoot the root cause — machine, training, or material — not just keep rejecting trays one at a time."
+      ]
+    },
+    {
+      id:"sop-end",
+      icon:"🧽",
+      title:"11. Changeover & End of Shift",
+      steps:[
+        "Between different meals: fully clear the conveyor of the previous meal's trays before starting the next meal's run — no mixed batches on the line.",
+        "Remove and store any partially-used label roll clearly marked with the meal name — never leave an unmarked roll near the machine.",
+        "At end of shift: power down per the posted shutdown procedure, clear all film/label scrap, and wipe down the sealing plate, conveyor, and surrounding surfaces with sanitizer.",
+        "Log the final tray count and any rejected/re-run batches so the next shift and management have an accurate picture.",
+        "Report low film/label stock before you leave — don't let the next shift discover it empty."
+      ]
+    },
+    {
+      id:"sop-sanitation",
+      icon:"🧼",
+      title:"12. Sanitation — Master Cleaning Schedule",
+      steps:[
+        "Daily (every shift): sanitize the sealing plate, conveyor belt, tray-loading surface, and label applicator contact points before start-up and at end of shift.",
+        "Daily: empty and sanitize scrap/trim bins — film and label scrap left to accumulate is both a pest attractant and a slip/trip hazard.",
+        "Weekly: full breakdown clean of the sealing head guard, conveyor rollers/underside, and any removable guides per the equipment manufacturer's cleaning instructions.",
+        "Monthly (or per your pest-control provider's schedule): deep clean behind and underneath fixed equipment where daily wipe-downs can't reach.",
+        "Every cleaning task on this schedule gets logged (who, what, when) — an inspector will ask for the sanitation log, not just ask if cleaning happens."
+      ]
+    },
+    {
+      id:"sop-pest",
+      icon:"🐜",
+      title:"13. Pest Control",
+      steps:[
+        "This department follows the facility's overall pest control program — report any pest sighting (live or dead insects, droppings, gnaw marks on packaging) immediately, no matter how minor it seems.",
+        "Never move, empty, or disturb a pest-control device (bait station, insect light trap, glue board) yourself — that's the licensed pest control provider's job; just report what you saw and where.",
+        "Keep packaging materials sealed and off the floor (see section 3) — this is one of the biggest pest-prevention controls this department directly influences.",
+        "Doors and gaps near the packaging area should stay closed/sealed during operation — prop-open doors are a common pest entry point on a warm production floor."
+      ]
+    },
+    {
+      id:"sop-maintenance",
+      icon:"🔧",
+      title:"14. Preventive Maintenance",
+      steps:[
+        "Report any unusual sound, smell, vibration, or temperature drift from the sealing machine right away — don't wait for it to fully fail.",
+        "Follow the posted preventive maintenance schedule for the sealing machine, conveyor, label applicator, and (if equipped) metal detector — this department should never be the reason a scheduled PM gets skipped.",
+        "After any repair, run and inspect a test tray (section 4/7) before releasing the line back to normal production, and re-verify the metal detector (section 8) if it was touched.",
+        "Keep a simple equipment log: date, what was serviced or repaired, and by whom — this is both a food safety record and what protects you if a machine issue is ever questioned later."
+      ]
+    },
+    {
+      id:"sop-recall",
+      icon:"🔍",
+      title:"15. Recall & Traceability",
+      steps:[
+        "Every sealed, labeled tray must carry a lot/date code that ties it back to: the production day, the meal/batch, and (where captured) the station and crew — this dashboard's Station and Finished data plus the label's lot code together ARE your traceability system.",
+        "If asked to help trace a batch (customer complaint, supplier issue, internal audit), pull the lot code from the label first — that's the fastest path back to the exact day/batch/station.",
+        "In a suspected recall situation, product on hold (section 10) gets isolated immediately and nothing on hold ships — even if the batch \"looks fine.\"",
+        "This is a proactive control, not a one-time reaction: good lot-coding discipline every single shift (section 5) is what makes a fast, narrow recall possible instead of a wide, expensive one."
+      ]
+    },
+    {
+      id:"sop-training",
+      icon:"🎓",
+      title:"16. Training & Recordkeeping",
+      steps:[
+        "Every crew member working this department completes this SOP (via the Training checklist above) before running the line unsupervised.",
+        "Re-training happens after any significant process change, a repeat non-conformance, or any new equipment — not just once at hire.",
+        "Daily records this department is responsible for: sanitation log (section 12), metal detector verification (section 8, if equipped), cold-chain spot checks (section 9), and any hold/rework log (section 10) — these are the records an inspector will ask to review first.",
+        "Keep completed daily records for the period required by your food safety plan / regulatory category — confirm that retention period with your quality/food-safety lead if you're not sure what it is."
+      ]
+    },
+    {
+      id:"sop-safety",
+      icon:"⚠️",
+      title:"17. Safety & When to Stop",
+      steps:[
+        "The sealing head gets hot — never touch it directly, even briefly, even if it \"looks off.\"",
+        "Long hair must be fully contained; no loose jewelry, lanyards, or drawstrings near the conveyor or seal head.",
+        "If you smell burning film, see smoke, or hear an unusual grinding/clicking noise from the machine — STOP immediately, hit the E-stop, and flag for help. Do not troubleshoot a hot or smoking machine yourself.",
+        "Any cut, burn, or injury — no matter how minor — gets reported immediately, not at the end of shift.",
+        "When in doubt about whether a tray or a machine state is safe to run: stop and ask. A few minutes of downtime is always cheaper than a bad batch or an injury."
+      ]
+    },
+    {
+      id:"sop-haccp",
+      icon:"🧪",
+      title:"18. HACCP-Style Hazard Analysis — Packaging & Sealing Step",
+      type:"table",
+      columns:["Process Step","Hazard (B/C/P)","Is it a CCP?","Critical Limit","Monitoring","Corrective Action","Verification"],
+      rows:[
+        ["Packaging film, tray & label receiving","Physical/Chemical — damaged, contaminated, or non-food-grade packaging material","No — controlled by prerequisite program (section 3, approved supplier list)","Material matches approved supplier spec; no visible damage/contamination","Visual inspection every receipt","Reject shipment; use only approved backup stock","Supplier certificates reviewed periodically"],
+        ["Tray sealing (hermetic seal)","Physical — film/seal fragment contamination; loss of hermetic seal enabling later spoilage/recontamination","Likely CCP if shelf life or safety depends on a sealed environment (vacuum/MAP) — confirm against your own shelf-life study","Full-perimeter seal, no gaps/wrinkles/fish-eyes (section 7 criteria)","Visual + flex-test sample every 15–20 min and every changeover (section 7)","Reject and re-run tray; if repeat defect, stop line and flag maintenance (section 14)","Daily QC log review by shift lead"],
+        ["Metal detection (if equipped)","Physical — metal fragment contamination","CCP where installed","Detector rejects certified Fe/Non-Fe/Stainless test wands at posted sensitivity","Test-wand verification at start of shift and every changeover (section 8)","Stop line; hold all product since last successful test; recheck detector before resuming","Detector verification log reviewed daily"],
+        ["Label application — allergen statement","Chemical — undeclared/incorrect allergen on label","CCP for allergen control","Label allergen statement matches the batch's actual recipe, 100% of the time, no exceptions","Pre-run label-vs-recipe check (section 5) + visual spot check during run","Hold product; do not relabel and release without shift-lead review (section 10)","Recipe/label match verified at changeover by shift lead"],
+        ["Post-seal hold / cold storage transfer","Biological — pathogen growth from time/temperature abuse before cold storage","CCP for time-temperature control","Product temperature within posted limit; time out of cold storage under posted maximum","Temperature spot checks per schedule (section 9)","Hold and evaluate any batch exceeding the time/temp limit — do not package or ship (section 10)","Temperature log reviewed daily by shift lead"]
+      ]
+    },
+    {
+      id:"sop-glossary",
+      icon:"📖",
+      title:"19. Definitions & Glossary",
+      steps:[
+        "CCP (Critical Control Point): a step where a control MUST be applied to prevent, eliminate, or reduce a food safety hazard to an acceptable level — as opposed to a general good-practice step.",
+        "Critical Limit: the measurable value (a temperature, a time, a detector setting) that separates safe from unsafe at a CCP.",
+        "Lot Code: the unique code on a label that ties a package back to its exact production day/batch — the backbone of traceability and recall.",
+        "Hold: physically separating and tagging product so it cannot ship until a food-safety or quality question about it is resolved.",
+        "B/C/P: Biological, Chemical, and Physical — the three hazard categories used in a hazard analysis."
+      ]
+    }
   ];
 
   /* ============================================================
@@ -1020,12 +1343,12 @@
     var weekdayMonth = WEEKDAY_ABBR[d.getDay()] + " " + MONTH_ABBR[d.getMonth()];
     return new RegExp("^" + weekdayMonth + "\\s+0?" + d.getDate() + "(?:\\D|$)");
   }
-  // Past 11pm, start targeting tomorrow's tab so the next shift's data is
-  // already resolved before it starts — this is the "roll over at 11pm"
-  // behavior. Before 11pm, target today.
+  // Past config.rolloverHour (default 10pm), start targeting tomorrow's
+  // tab so the next shift's data is already resolved before it starts.
+  // Before that hour, target today.
   function targetDateForNow(offsetDays){
     var d = new Date();
-    if(d.getHours() >= 23) d.setDate(d.getDate()+1);
+    if(d.getHours() >= (config.rolloverHour != null ? config.rolloverHour : 22)) d.setDate(d.getDate()+1);
     if(offsetDays) d.setDate(d.getDate()+offsetDays);
     d.setHours(0,0,0,0);
     return d;
@@ -1162,7 +1485,7 @@
         if(!packagedAt) return;
         var totalMinutes = (packagedAt - startTime) / 60000;
         if(totalMinutes <= 0 || totalMinutes > 20*60) return;
-        runs.push({ mealName: fm.mealName, units: invHit.units, totalMinutes: totalMinutes });
+        runs.push({ mealName: fm.mealName, units: invHit.units, totalMinutes: totalMinutes, station: fm.station || "unassigned", employees: (fm.employees||[]) });
         if(!earliestStart || startTime < earliestStart) earliestStart = startTime;
         if(!latestPackaged || packagedAt > latestPackaged) latestPackaged = packagedAt;
       });
@@ -1246,6 +1569,44 @@
           + (state.recomputedShiftHours != null ? (state.recomputedShiftHours + "h avg shift length from " + state.recomputedShiftHoursSampleSize + " day(s)") : "no usable shift-length data")
           + " (as of " + formatTime(new Date()) + ")";
         console.log(state.historyRecomputeStatus);
+
+        // ---- Station Race: historical per-station speed, for the "last N
+        // days" comparison shown alongside today's live race. Grouped by
+        // the Station Assignment sheet's own station number — completely
+        // separate from the per-meal aggregation above, and NEVER written
+        // back to the sheet (read-only, same as every other history pull
+        // on this dashboard). A run only needs a positive speed to count;
+        // "fast" runs (below that meal's own historical average minutes/
+        // unit, computed from `recomputed` above) are also tallied per
+        // station as a simple "how much fast work" counter for the race.
+        var byStation = {};
+        allRuns.forEach(function(r){
+          var stKey = norm(r.station) || "unassigned";
+          (byStation[stKey] = byStation[stKey] || []).push(r);
+        });
+        var stationStats = {};
+        Object.keys(byStation).forEach(function(stKey){
+          var runs = byStation[stKey];
+          var sumUnits = 0, sumMinutes = 0, fastCount = 0;
+          var crewSeen = {};
+          runs.forEach(function(r){
+            sumUnits += r.units; sumMinutes += r.totalMinutes;
+            var mHist = recomputed[normKey(r.mealName)];
+            var perUnit = r.units > 0 ? r.totalMinutes / r.units : null;
+            var avgPerUnit = (mHist && mHist.avgUnits > 0) ? (mHist.avgTotalMinutes / mHist.avgUnits) : null;
+            if(perUnit != null && avgPerUnit != null && perUnit <= avgPerUnit) fastCount++;
+            (r.employees||[]).forEach(function(e){ if(norm(e)) crewSeen[norm(e)] = true; });
+          });
+          stationStats[stKey] = {
+            runs: runs.length,
+            totalUnits: sumUnits,
+            avgRatePerHour: sumMinutes > 0 ? Math.round((sumUnits/(sumMinutes/60))*10)/10 : 0,
+            fastRunCount: fastCount,
+            crew: Object.keys(crewSeen)
+          };
+        });
+        state.recomputedStationStats = stationStats;
+        state.recomputedStationDays = candidateDates.length;
       });
     }).catch(function(err){
       console.error("History recompute failed, staying on built-in defaults:", err);
@@ -2030,6 +2391,125 @@
       return '<div class="training-item'+(done?' done':'')+'"><input type="checkbox" data-action="toggleTraining" data-id="'+t.id+'" '+(done?'checked':'')+'>'
         + '<div class="t-text">'+escapeHtml(t.text)+'</div></div>';
     }).join("");
+
+    var sopWrap = document.getElementById("sopPackagingList");
+    if(sopWrap){
+      sopWrap.innerHTML = SOP_PACKAGING.map(function(sec){
+        var open = !!state.sopOpen[sec.id];
+        var bodyInner;
+        if(sec.type === "table"){
+          bodyInner = '<div class="sop-table-wrap"><table class="sop-haccp-table">'
+            + '<thead><tr>' + sec.columns.map(function(c){ return '<th>'+escapeHtml(c)+'</th>'; }).join("") + '</tr></thead>'
+            + '<tbody>' + sec.rows.map(function(row){
+                return '<tr>' + row.map(function(cell){ return '<td>'+escapeHtml(cell)+'</td>'; }).join("") + '</tr>';
+              }).join("") + '</tbody>'
+            + '</table></div>';
+        } else {
+          bodyInner = '<ol class="sop-steps">'
+            + sec.steps.map(function(s){ return '<li>'+escapeHtml(s)+'</li>'; }).join("")
+            + '</ol>';
+        }
+        return '<div class="sop-section'+(open?' open':'')+'">'
+          + '<button class="sop-head" data-action="toggleSop" data-id="'+sec.id+'">'
+            + '<span class="sop-icon">'+sec.icon+'</span>'
+            + '<span class="sop-title">'+escapeHtml(sec.title)+'</span>'
+            + '<span class="sop-chevron">'+(open?'▲':'▼')+'</span>'
+          + '</button>'
+          + '<div class="sop-body"'+(open?'':' style="display:none;"')+'>'
+            + bodyInner
+          + '</div>'
+        + '</div>';
+      }).join("");
+    }
+  }
+
+  /* ============================================================
+     RENDER: Station Race ("Star Station of the Day")
+     Station-vs-station speed comparison — NOT employee-vs-employee. Lives
+     entirely in this touchscreen hub; deliberately kept separate from the
+     manager analytics page. Live "today" numbers come straight from
+     state.meals (already on screen); the historical comparison comes from
+     state.recomputedStationStats, filled in once per session by
+     refreshMealHistoryFromSheets(). Read-only — never writes anything back
+     to the sheets.
+  ============================================================ */
+  function computeStationRaceToday(){
+    var byStation = {};
+    state.meals.forEach(function(m){
+      if(m.stage !== "finished") return;
+      if(!m.startTime || !m.finishedTime || !m.startTimeIsReal) return; // skip fabricated/missing timestamps — don't let a typo look like a blazing-fast run
+      var minutes = (m.finishedTime - m.startTime) / 60000;
+      if(!(minutes > 0) || minutes > 20*60) return;
+      var units = m.packagingUnits || 0;
+      if(!(units > 0)) return;
+      var stKey = norm(m.station) || "unassigned";
+      if(!byStation[stKey]) byStation[stKey] = { units:0, minutes:0, runs:0, crew:{} };
+      byStation[stKey].units += units;
+      byStation[stKey].minutes += minutes;
+      byStation[stKey].runs += 1;
+      (m.employees||[]).forEach(function(e){ if(norm(e)) byStation[stKey].crew[norm(e)] = true; });
+    });
+    var list = Object.keys(byStation).map(function(stKey){
+      var s = byStation[stKey];
+      return {
+        station: stKey,
+        runs: s.runs,
+        units: s.units,
+        minutes: s.minutes,
+        ratePerHour: s.minutes > 0 ? (s.units/(s.minutes/60)) : 0,
+        crew: Object.keys(s.crew)
+      };
+    });
+    list.sort(function(a,b){ return b.ratePerHour - a.ratePerHour; });
+    return list;
+  }
+
+  // Compact "on fire" banner on the Production home screen — NOT a
+  // separate tab. Shows whoever is leading right now, in the style of
+  // "Station 1 — Sonia & Yesenia — On Fire 🔥 — 42 meals in 1h 20m", and
+  // compares today's pace against that SAME station's own recent-history
+  // average (state.recomputedStationStats, filled in by
+  // refreshMealHistoryFromSheets) when that's available, falling back to
+  // comparing against today's runner-up station. Hidden entirely until the
+  // first batch finishes today — an empty race isn't worth screen space.
+  function renderStationRaceBanner(){
+    var wrap = document.getElementById("stationRaceBanner");
+    if(!wrap) return;
+    var today = computeStationRaceToday();
+    if(!today.length){ wrap.style.display = "none"; wrap.innerHTML = ""; return; }
+
+    var lead = today[0];
+    var crewLine = lead.crew.length ? escapeHtml(lead.crew.join(" & ")) : "Crew not recorded";
+    var timeLabel = formatMinutesAgo(Math.max(1, Math.round(lead.minutes)));
+    var mealWord = lead.units === 1 ? "meal" : "meals";
+
+    var onFire = false, compareLine = "";
+    var histStats = (state.recomputedStationStats || {})[lead.station];
+    if(histStats && histStats.avgRatePerHour > 0){
+      var pctVsHist = Math.round(((lead.ratePerHour - histStats.avgRatePerHour) / histStats.avgRatePerHour) * 100);
+      if(pctVsHist >= 10){ onFire = true; compareLine = pctVsHist + "% faster than their usual pace"; }
+      else if(pctVsHist <= -10){ compareLine = "a bit slower than their usual pace today"; }
+      else { compareLine = "right around their usual pace"; }
+    } else if(today.length > 1){
+      var second = today[1];
+      var pctVsNext = second.ratePerHour > 0 ? Math.round(((lead.ratePerHour - second.ratePerHour)/second.ratePerHour)*100) : null;
+      if(pctVsNext != null && pctVsNext >= 10){ onFire = true; compareLine = "leading Station " + escapeHtml(second.station) + " by " + pctVsNext + "%"; }
+      else { compareLine = "leading today's race"; }
+    } else {
+      onFire = lead.runs >= 2;
+      compareLine = "first station reporting finished batches today";
+    }
+
+    wrap.style.display = "";
+    wrap.innerHTML =
+      '<div class="panel-card" style="background:linear-gradient(135deg, var(--orange-tint), var(--blue-tint)); padding:16px 18px; display:flex; align-items:center; gap:14px;">'
+        + '<div style="font-size:36px; line-height:1;">' + (onFire ? '🔥' : '🏆') + '</div>'
+        + '<div style="flex:1; min-width:0;">'
+          + '<div style="font-size:12px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--orange-dark);">Station Race' + (onFire ? ' · On Fire' : '') + '</div>'
+          + '<div style="font-size:18px; font-weight:900; margin:2px 0;">Station ' + escapeHtml(lead.station) + ' — ' + crewLine + (onFire ? ' 🔥' : '') + '</div>'
+          + '<div style="font-size:13.5px; color:var(--text-dim);">' + lead.units + ' ' + mealWord + ' in ' + timeLabel + ' · ' + compareLine + '</div>'
+        + '</div>'
+      + '</div>';
   }
 
   /* ============================================================
@@ -2047,6 +2527,7 @@
     renderQualityView();
     renderHelpView();
     renderTrainingView();
+    renderStationRaceBanner();
     renderPreppedAhead();
     renderNeedsAttention();
   }
@@ -2148,6 +2629,10 @@
     else if(action === "qcheck") logQualityCheck(id, actionEl.getAttribute("data-result"));
     else if(action === "flagHelp") flagHelp(actionEl.getAttribute("data-station"));
     else if(action === "resolveHelp") resolveHelp(parseInt(actionEl.getAttribute("data-idx"),10));
+    else if(action === "toggleSop"){
+      state.sopOpen[id] = !state.sopOpen[id];
+      renderTrainingView();
+    }
   });
 
   document.addEventListener("change", function(e){
@@ -2176,10 +2661,11 @@
     var st = config.shiftStartTime;
     document.getElementById("cfgShiftStart").value = ("0"+st.getHours()).slice(-2)+":"+("0"+st.getMinutes()).slice(-2);
     document.getElementById("cfgStaleHours").value = config.staleThresholdHours != null ? config.staleThresholdHours : "";
+    document.getElementById("cfgRolloverHour").value = config.rolloverHour != null ? config.rolloverHour : "";
     document.getElementById("cfgSheetsApiKey").value = config.sheetsApiKey || "";
     document.getElementById("cfgSheetsApiKeyHint").textContent = state.resolvedStationTabName
       ? ("Currently reading: " + state.resolvedStationTabName + " / " + (state.resolvedInventoryTabName||"—") + ". Leave blank to go back to fully manual gid entry below.")
-      : "When set, the app finds today's (or, after 11pm, tomorrow's) tab by its actual name every sync — no more manual gid copying. Leave blank to go back to fully manual gid entry below.";
+      : "When set, the app finds today's (or, after the Next-Day Rollover Time above, tomorrow's) tab by its actual name every sync — no more manual gid copying. Leave blank to go back to fully manual gid entry below.";
     document.getElementById("cfgStationSheetId").value = config.stationSheetId;
     document.getElementById("cfgStationGid").value = config.stationGid;
     document.getElementById("cfgInventorySheetId").value = config.inventorySheetId;
@@ -2239,6 +2725,9 @@
     var staleStr = norm(document.getElementById("cfgStaleHours").value);
     var staleVal = parseFloat(staleStr);
     config.staleThresholdHours = (staleStr !== "" && !isNaN(staleVal) && staleVal > 0) ? staleVal : 5;
+    var rolloverStr = norm(document.getElementById("cfgRolloverHour").value);
+    var rolloverVal = parseInt(rolloverStr, 10);
+    config.rolloverHour = (rolloverStr !== "" && !isNaN(rolloverVal) && rolloverVal >= 0 && rolloverVal <= 23) ? rolloverVal : 22;
     var timeVal = document.getElementById("cfgShiftStart").value;
     if(timeVal){
       var parts = timeVal.split(":"); var d = new Date();
