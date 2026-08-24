@@ -2435,11 +2435,17 @@
   ============================================================ */
   function computeStationRaceToday(){
     var byStation = {};
+    var finishedCount = 0, missingTimingCount = 0;
     state.meals.forEach(function(m){
       if(m.stage !== "finished") return;
-      if(!m.startTime || !m.finishedTime || !m.startTimeIsReal) return; // skip fabricated/missing timestamps — don't let a typo look like a blazing-fast run
+      finishedCount++;
+      // Skip fabricated/missing timestamps — don't let a typo or a blank
+      // Start Time cell look like a blazing-fast run. Tracked separately
+      // (missingTimingCount) so the banner can explain WHY a finished
+      // batch isn't showing up in the race, instead of just going blank.
+      if(!m.startTime || !m.finishedTime || !m.startTimeIsReal){ missingTimingCount++; return; }
       var minutes = (m.finishedTime - m.startTime) / 60000;
-      if(!(minutes > 0) || minutes > 20*60) return;
+      if(!(minutes > 0) || minutes > 20*60){ missingTimingCount++; return; }
       var units = m.packagingUnits || 0;
       if(!(units > 0)) return;
       var stKey = norm(m.station) || "unassigned";
@@ -2461,6 +2467,8 @@
       };
     });
     list.sort(function(a,b){ return b.ratePerHour - a.ratePerHour; });
+    list.finishedCount = finishedCount;
+    list.missingTimingCount = missingTimingCount;
     return list;
   }
 
@@ -2476,7 +2484,24 @@
     var wrap = document.getElementById("stationRaceBanner");
     if(!wrap) return;
     var today = computeStationRaceToday();
-    if(!today.length){ wrap.style.display = "none"; wrap.innerHTML = ""; return; }
+    if(!today.length){
+      // Nothing finished yet today at all — nothing to explain, just stay hidden.
+      if(!today.finishedCount){ wrap.style.display = "none"; wrap.innerHTML = ""; return; }
+      // Something finished, but none of it had a real, usable Start Time —
+      // show WHY instead of silently disappearing, so this doesn't look
+      // like a broken feature. The fix on the sheet side is: make sure
+      // Start Prep + Start Time get filled in for each batch.
+      wrap.style.display = "";
+      wrap.innerHTML =
+        '<div class="panel-card" style="background:var(--gray-tint); padding:14px 16px; display:flex; align-items:center; gap:12px;">'
+          + '<div style="font-size:26px; line-height:1;">🏁</div>'
+          + '<div style="flex:1; min-width:0;">'
+            + '<div style="font-size:12px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--text-dim);">Station Race — Not Enough Timing Data</div>'
+            + '<div style="font-size:13.5px; color:var(--text-dim);">' + today.finishedCount + ' batch' + (today.finishedCount===1?'':'es') + ' finished today, but Start Time wasn\'t recorded for ' + (today.missingTimingCount===1?'it':'them') + ' — make sure Start Prep and Start Time are filled in on the sheet so the race can calculate a real pace.</div>'
+          + '</div>'
+        + '</div>';
+      return;
+    }
 
     var lead = today[0];
     var crewLine = lead.crew.length ? escapeHtml(lead.crew.join(" & ")) : "Crew not recorded";
