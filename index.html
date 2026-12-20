@@ -447,22 +447,14 @@
       <div class="view-title">Islandia Compliance <span class="hint">Logs, SOPs and production records</span></div>
       <div class="compliance-grid">
         <article class="compliance-card">
-          <h2>Daily production records</h2>
-          <label for="complianceDate">Production or packaging date
-            <input id="complianceDate" type="date">
-          </label>
-          <p id="complianceLookup" class="compliance-status" role="status"></p>
-          <div>
-            <a id="complianceStationSheet" target="_blank" rel="noopener noreferrer" hidden>Station Assignment workbook</a>
-          </div>
-          <div>
-            <a id="complianceInventorySheet" target="_blank" rel="noopener noreferrer" hidden>Inventory Entry workbook</a>
-          </div>
+          <h2>Compliance and production history</h2>
+          <p>Sign in with your Kitchen OS account to view Islandia observations by date and open Station Assignment and Inventory Entry.</p>
+          <a href="https://kitchen.myhummusfit.com/compliance-records">Open secure records</a>
         </article>
         <article class="compliance-card">
-          <h2>Compliance logs</h2>
-          <p>Official records and label release are pending secure access and written approval. Use the existing signed records for inspections.</p>
-          <a href="https://hummusfit-kds-production.up.railway.app/compliance-preview" target="_blank" rel="noopener noreferrer">Open the iPad practice log</a><br>
+          <h2>Practice and TV</h2>
+          <p>The internal verification and retail use-by labels are both in practice mode pending approval.</p>
+          <a href="https://hummusfit-kds-production.up.railway.app/compliance-preview?practice=1" target="_blank" rel="noopener noreferrer">Open the iPad practice log</a><br>
           <a href="https://tinyurl.com/hf-islandia-tv" target="_blank" rel="noopener noreferrer">Open Compliance TV</a>
         </article>
         <article class="compliance-card">
@@ -1932,63 +1924,10 @@
   }
   function openModal(id){ document.getElementById(id).classList.remove("hidden"); }
   function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
-  var complianceLookupId = 0;
-  function loadComplianceHistory(){
-    var dateInput = document.getElementById("complianceDate");
-    var today = new Intl.DateTimeFormat("en-CA", {timeZone:"America/New_York", year:"numeric", month:"2-digit", day:"2-digit"}).formatToParts(new Date());
-    var localParts = Object.fromEntries(today.filter(function(p){ return p.type !== "literal"; }).map(function(p){ return [p.type,p.value]; }));
-    dateInput.max = [localParts.year, localParts.month, localParts.day].join("-");
-    if(!dateInput.value) dateInput.value = dateInput.max;
-    var date = new Date(dateInput.value + "T12:00:00");
-    var message = document.getElementById("complianceLookup");
-    var lookupId = ++complianceLookupId;
-    var sources = [
-      {id:config.stationSheetId, link:"complianceStationSheet", label:"Station Assignment", match:function(t){ return t.title === stationTabName(date); }},
-      {id:config.inventorySheetId, link:"complianceInventorySheet", label:"Inventory Entry", match:function(t){ return inventoryTabRegex(date).test(t.title); }}
-    ].filter(function(source){
-      var link = document.getElementById(source.link);
-      var validId = /^[A-Za-z0-9_-]+$/.test(source.id || "");
-      link.hidden = !validId;
-      if(validId){
-        link.href = "https://docs.google.com/spreadsheets/d/" + source.id + "/edit";
-        link.textContent = source.label + " workbook";
-      }
-      return validId;
-    });
-    if(!sources.length){ message.textContent = "Configure the production workbooks in Settings."; return; }
-    if(!norm(config.sheetsApiKey)){ message.textContent = "Open a workbook below to find its dated tab."; return; }
-    if(!Number.isFinite(date.getTime()) || stationTabName(date) !== dateInput.value || dateInput.value > dateInput.max){
-      message.textContent = "Select a valid date through today.";
-      return;
-    }
-    message.textContent = "Looking for dated tabs…";
-    Promise.all(sources.map(function(source){
-      return fetchSheetTabs(source.id, config.sheetsApiKey).then(function(tabs){
-        return {source:source, matches:tabs.filter(source.match)};
-      }).catch(function(){ return {source:source, matches:null}; });
-    })).then(function(results){
-      if(lookupId !== complianceLookupId) return;
-      var status = results.map(function(result){
-        var source = result.source;
-        if(!result.matches) return source.label + " lookup unavailable.";
-        if(result.matches.length > 1) return source.label + " has multiple matches. Check the workbook.";
-        if(result.matches.length !== 1) return "No dated " + source.label + " tab found.";
-        var match = result.matches[0];
-        if(!/^\d+$/.test(match.gid)) return source.label + " returned an invalid tab link.";
-        var link = document.getElementById(source.link);
-        link.href += "#gid=" + match.gid;
-        link.textContent = source.label + " · " + match.title;
-        return "";
-      }).filter(Boolean);
-      message.textContent = status.join(" ") || "Dated records found.";
-    });
-  }
-
   function switchView(name){
     document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
     document.getElementById("view-"+name).classList.add("active");
     document.querySelectorAll("nav#tabs button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-view") === name); });
-    if(name === "compliance") loadComplianceHistory();
   }
   function stationsSorted(){
     return Object.keys(state.stations).concat(state.meals.map(function(m){ return m.station; }))
@@ -2725,7 +2664,7 @@
   /* ============================================================
      EVENTS
   ============================================================ */
-  document.getElementById("complianceDate").addEventListener("change", loadComplianceHistory);
+  if(window.location.hash === "#compliance") switchView("compliance");
   document.getElementById("tabs").addEventListener("click", function(e){
     var btn = e.target.closest("button[data-view]");
     if(btn) switchView(btn.getAttribute("data-view"));
