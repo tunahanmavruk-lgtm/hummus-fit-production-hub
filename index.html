@@ -59,6 +59,19 @@
 
   #app{ display:flex; flex-direction:column; min-height:100vh; }
 
+  .compliance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+  .compliance-card{padding:18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow-card)}
+  .compliance-card h2{font-size:19px;margin:0 0 8px}
+  .compliance-card p{color:var(--text-dim);font-size:15px;margin:8px 0}
+  .compliance-card a[hidden]{display:none}
+  .compliance-card a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue-dark);font-weight:700}
+  .compliance-card label{display:grid;gap:6px;font-size:14px}
+  .compliance-card input{min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)}
+  .compliance-card details{border-top:1px solid var(--border);margin-top:8px;padding-top:9px}
+  .compliance-card summary{padding:8px 0;cursor:pointer;font-weight:700}
+  .compliance-card li{font-size:15px;color:var(--text-dim)}
+  .compliance-status{color:var(--text-dim);font-size:14px;min-height:20px}
+
   /* ===== Header — frosted glass, matches the "chrome" (not the data
      cards below, which stay solid/opaque for on-floor legibility) ===== */
   header{
@@ -365,6 +378,7 @@
     <button data-view="finished">Finished<span class="count" id="cntFinished">0</span></button>
     <button data-view="inventory">Inventory Ref</button>
     <button data-view="quality">Quality</button>
+    <button data-view="compliance">Compliance</button>
     <button data-view="help">Request Help<span class="count" id="cntHelp">0</span></button>
     <button data-view="training">Training</button>
   </nav>
@@ -426,6 +440,45 @@
       <div class="view-title">Request Help <span class="hint">Flag a station — session only</span></div>
       <div id="helpOpenList"></div>
       <div class="settings-section"><h3>Flag a Station</h3><div id="helpStationGrid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;"></div></div>
+    </section>
+
+    <!-- COMPLIANCE VIEW -->
+    <section class="view" id="view-compliance">
+      <div class="view-title">Islandia Compliance <span class="hint">Logs, SOPs and production records</span></div>
+      <div class="compliance-grid">
+        <article class="compliance-card">
+          <h2>Daily production records</h2>
+          <label for="complianceDate">Production or packaging date
+            <input id="complianceDate" type="date">
+          </label>
+          <p id="complianceLookup" class="compliance-status" role="status"></p>
+          <div>
+            <a id="complianceStationSheet" target="_blank" rel="noopener noreferrer" hidden>Station Assignment workbook</a>
+          </div>
+          <div>
+            <a id="complianceInventorySheet" target="_blank" rel="noopener noreferrer" hidden>Inventory Entry workbook</a>
+          </div>
+        </article>
+        <article class="compliance-card">
+          <h2>Compliance logs</h2>
+          <p>Official records and label release are pending secure access and written approval. Use the existing signed records for inspections.</p>
+          <a href="https://hummusfit-kds-production.up.railway.app/compliance-preview" target="_blank" rel="noopener noreferrer">Open the iPad practice log</a><br>
+          <a href="https://tinyurl.com/hf-islandia-tv" target="_blank" rel="noopener noreferrer">Open Compliance TV</a>
+        </article>
+        <article class="compliance-card">
+          <h2>Islandia HACCP and SOP drafts</h2>
+          <p>For review. Follow the site’s approved procedures and limits during production.</p>
+          <details><summary>Receiving, cooking and cooling</summary>
+            <ol><li>Connect the ingredient lots to the finished batch.</li><li>Record the station, actual times, observed values, units and instrument.</li><li>Identify any affected lot and record the deviation and disposition.</li></ol>
+          </details>
+          <details><summary>MAP packaging</summary>
+            <ol><li>Verify the line, tray, film and supplier gas specification against the site’s approved process.</li><li>Record the finished lot, actual seal and gas observations, and operator.</li><li>Keep the verification label and retail use-by label as separate releases tied to the same lot.</li></ol>
+          </details>
+          <details><summary>Storage, dispatch and inspections</summary>
+            <ol><li>Keep receiving, cold hold and dispatch records tied to the lot.</li><li>Pull dated station and inventory records from their source workbooks.</li><li>Keep the approved process, current SOP version and signed corrective actions available for review.</li></ol>
+          </details>
+        </article>
+      </div>
     </section>
 
     <!-- TRAINING VIEW -->
@@ -1879,10 +1932,63 @@
   }
   function openModal(id){ document.getElementById(id).classList.remove("hidden"); }
   function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
+  var complianceLookupId = 0;
+  function loadComplianceHistory(){
+    var dateInput = document.getElementById("complianceDate");
+    var today = new Intl.DateTimeFormat("en-CA", {timeZone:"America/New_York", year:"numeric", month:"2-digit", day:"2-digit"}).formatToParts(new Date());
+    var localParts = Object.fromEntries(today.filter(function(p){ return p.type !== "literal"; }).map(function(p){ return [p.type,p.value]; }));
+    dateInput.max = [localParts.year, localParts.month, localParts.day].join("-");
+    if(!dateInput.value) dateInput.value = dateInput.max;
+    var date = new Date(dateInput.value + "T12:00:00");
+    var message = document.getElementById("complianceLookup");
+    var lookupId = ++complianceLookupId;
+    var sources = [
+      {id:config.stationSheetId, link:"complianceStationSheet", label:"Station Assignment", match:function(t){ return t.title === stationTabName(date); }},
+      {id:config.inventorySheetId, link:"complianceInventorySheet", label:"Inventory Entry", match:function(t){ return inventoryTabRegex(date).test(t.title); }}
+    ].filter(function(source){
+      var link = document.getElementById(source.link);
+      var validId = /^[A-Za-z0-9_-]+$/.test(source.id || "");
+      link.hidden = !validId;
+      if(validId){
+        link.href = "https://docs.google.com/spreadsheets/d/" + source.id + "/edit";
+        link.textContent = source.label + " workbook";
+      }
+      return validId;
+    });
+    if(!sources.length){ message.textContent = "Configure the production workbooks in Settings."; return; }
+    if(!norm(config.sheetsApiKey)){ message.textContent = "Open a workbook below to find its dated tab."; return; }
+    if(!Number.isFinite(date.getTime()) || stationTabName(date) !== dateInput.value || dateInput.value > dateInput.max){
+      message.textContent = "Select a valid date through today.";
+      return;
+    }
+    message.textContent = "Looking for dated tabs…";
+    Promise.all(sources.map(function(source){
+      return fetchSheetTabs(source.id, config.sheetsApiKey).then(function(tabs){
+        return {source:source, matches:tabs.filter(source.match)};
+      }).catch(function(){ return {source:source, matches:null}; });
+    })).then(function(results){
+      if(lookupId !== complianceLookupId) return;
+      var status = results.map(function(result){
+        var source = result.source;
+        if(!result.matches) return source.label + " lookup unavailable.";
+        if(result.matches.length > 1) return source.label + " has multiple matches. Check the workbook.";
+        if(result.matches.length !== 1) return "No dated " + source.label + " tab found.";
+        var match = result.matches[0];
+        if(!/^\d+$/.test(match.gid)) return source.label + " returned an invalid tab link.";
+        var link = document.getElementById(source.link);
+        link.href += "#gid=" + match.gid;
+        link.textContent = source.label + " · " + match.title;
+        return "";
+      }).filter(Boolean);
+      message.textContent = status.join(" ") || "Dated records found.";
+    });
+  }
+
   function switchView(name){
     document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
     document.getElementById("view-"+name).classList.add("active");
     document.querySelectorAll("nav#tabs button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-view") === name); });
+    if(name === "compliance") loadComplianceHistory();
   }
   function stationsSorted(){
     return Object.keys(state.stations).concat(state.meals.map(function(m){ return m.station; }))
@@ -2619,6 +2725,7 @@
   /* ============================================================
      EVENTS
   ============================================================ */
+  document.getElementById("complianceDate").addEventListener("change", loadComplianceHistory);
   document.getElementById("tabs").addEventListener("click", function(e){
     var btn = e.target.closest("button[data-view]");
     if(btn) switchView(btn.getAttribute("data-view"));
