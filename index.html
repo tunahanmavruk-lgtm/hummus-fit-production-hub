@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Hummus Fit Production Hub</title>
-<link rel="stylesheet" href="./packaging-tv.css?v=home-20261225">
+<link rel="stylesheet" href="./packaging-tv.css?v=history-20261225">
 <style>
   :root{
     /* Brand palette, sampled directly from the myhummusfit.com logo and
@@ -135,12 +135,12 @@
 
   /* ===== Nav Tabs — glass pill segmented control ===== */
   nav#tabs{
-    display:flex; gap:8px; padding:0 16px 14px; overflow-x:auto;
+    display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 14px;
   }
   nav#tabs button{
     flex:none; background:rgba(255,255,255,.6); color:var(--text-dim); border:1px solid var(--border);
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-    padding:12px 18px; font-size:14.5px; font-weight:700; border-radius:999px; white-space:nowrap;
+    padding:10px 12px; font-size:14px; font-weight:700; border-radius:999px; white-space:nowrap;
     display:flex; align-items:center; gap:6px;
   }
   nav#tabs button .count{
@@ -379,7 +379,8 @@
     <button data-view="finished">Finished<span class="count" id="cntFinished">0</span></button>
     <button data-view="inventory">Inventory Ref</button>
     <button data-view="quality">Quality</button>
-    <button data-view="compliance">Compliance</button>
+    <button data-view="compliance">HACCP &amp; Compliance</button>
+    <button data-view="kitchen-history">Kitchen History</button>
     <button data-view="help">Request Help<span class="count" id="cntHelp">0</span></button>
     <button data-view="training">Training</button>
   </nav>
@@ -485,9 +486,27 @@
       <div class="settings-section"><h3>Flag a Station</h3><div id="helpStationGrid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;"></div></div>
     </section>
 
+    <!-- KITCHEN HISTORY -->
+    <section class="view" id="view-kitchen-history" aria-labelledby="kitchen-history-heading">
+      <div class="view-title" id="kitchen-history-heading">Kitchen Station History</div>
+      <div class="kitchen-history-card">
+        <h2>Previous cook days</h2>
+        <p>Open the cook date to see each kitchen station’s duties, start and completion times, and recorded status for each meal.</p>
+        <div class="kitchen-history-actions">
+          <label>Cook date
+            <select data-history="dates" disabled><option>Loading available dates…</option></select>
+          </label>
+          <a data-history="open" target="_blank" rel="noopener noreferrer" hidden>Open all stations for this date</a>
+          <button data-history="retry" type="button" hidden>Retry</button>
+        </div>
+        <p data-history="notice" role="status"></p>
+        <p>The archive uses the cook date and opens with your Google Sheets access.</p>
+      </div>
+    </section>
+
     <!-- COMPLIANCE VIEW -->
     <section class="view" id="view-compliance">
-      <div class="view-title">Islandia Compliance <span class="hint">Logs, SOPs and production records</span></div>
+      <div class="view-title">Islandia HACCP &amp; Compliance <span class="hint">Logs, SOPs and production records</span></div>
       <div class="compliance-grid">
         <article class="compliance-card">
           <h2>Compliance and production history</h2>
@@ -502,6 +521,7 @@
         </article>
         <article class="compliance-card">
           <h2>Islandia HACCP and SOP drafts</h2>
+          <a href="#haccp">Open the full packaging SOP &amp; HACCP draft</a>
           <p>For review. Follow the site’s approved procedures and limits during production.</p>
           <details><summary>Receiving, cooking and cooling</summary>
             <ol><li>Connect the ingredient lots to the finished batch.</li><li>Record the station, actual times, observed values, units and instrument.</li><li>Identify any affected lot and record the deviation and disposition.</li></ol>
@@ -521,7 +541,7 @@
       <div class="view-title">Training Reference <span class="hint">Shift checklist + full SOPs</span></div>
       <div id="trainingList"></div>
       <div class="settings-section">
-        <h3>📦 Packaging &amp; Machine Crew — Full SOP &amp; HACCP Plan</h3>
+        <h3 id="haccp-reference">📦 Packaging &amp; Machine Crew — Full SOP &amp; HACCP Plan</h3>
         <div class="sop-disclaimer">⚠ <strong>Draft, not validated.</strong> Written from general food-packaging best practices — not yet checked against your real equipment, suppliers, or shelf-life data. Have your food-safety lead (or PCQI/HACCP-trained team member) review and sign off on this — especially section 18 — before treating it as your official plan for an inspection.</div>
         <div id="sopPackagingList"></div>
       </div>
@@ -1995,6 +2015,7 @@
     document.getElementById("view-"+name).classList.add("active");
     document.querySelectorAll("nav#tabs button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-view") === name); });
     updateProductionHome();
+    if(name === "kitchen-history") document.getElementById("view-kitchen-history").dispatchEvent(new Event("open-history"));
   }
   function stationsSorted(){
     return Object.keys(state.stations).concat(state.meals.map(function(m){ return m.station; }))
@@ -2733,7 +2754,18 @@
   /* ============================================================
      EVENTS
   ============================================================ */
-  if(window.location.hash === "#compliance") switchView("compliance");
+  function openHubLink(){
+    if(window.location.hash === "#compliance") switchView("compliance");
+    if(window.location.hash === "#kitchen-history") switchView("kitchen-history");
+    if(window.location.hash === "#haccp"){
+      switchView("training");
+      state.sopOpen["sop-haccp"] = true;
+      renderTrainingView();
+      document.getElementById("haccp-reference").scrollIntoView();
+    }
+  }
+  window.addEventListener("hashchange", openHubLink);
+  openHubLink();
   document.getElementById("tabs").addEventListener("click", function(e){
     var btn = e.target.closest("button[data-view]");
     if(btn) switchView(btn.getAttribute("data-view"));
@@ -2938,6 +2970,7 @@
   renderAll();
 })();
 </script>
-<script src="./packaging-tv.js?v=home-20261225" defer></script>
+<script src="./packaging-tv.js?v=history-20261225" defer></script>
+<script src="./kitchen-history.js?v=history-20261225" defer></script>
 </body>
 </html>

@@ -129,10 +129,12 @@ function render() {
 async function refresh() {
   if (refreshing) return;
   refreshing = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 18000);
   try {
     const url = new URL(ENDPOINT);
     if (requestedDate) url.searchParams.set('date', requestedDate);
-    const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(18000) });
+    const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error('Unable to read packaging TV data');
     const result = await response.json();
     if (board?.date !== result.date) page = 0;
@@ -146,6 +148,7 @@ async function refresh() {
     connectionLost = true;
     setConnection(board ? 'Last update · reconnecting' : 'Reconnecting', 'warning');
   } finally {
+    clearTimeout(timeout);
     refreshing = false;
     render();
   }
@@ -162,6 +165,7 @@ section('next').addEventListener('click', () => advance(1));
 section('pause').addEventListener('click', () => { paused = !paused; render(); });
 window.addEventListener('resize', render);
 window.addEventListener('online', refresh);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 setInterval(() => { if (!paused && overview.getClientRects().length) advance(1); }, 14000);
 setInterval(refresh, 30000);
 overview.addEventListener('refresh', refresh);

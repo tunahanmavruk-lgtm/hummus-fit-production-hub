@@ -183,3 +183,106 @@ body.production-home #tabs { padding-top: 12px; }
   .production-overview .batch-card { grid-template-columns: 38px minmax(0, 1fr) minmax(0, .92fr); gap: 6px; }
   .production-overview .controls button { padding-inline: 6px; }
 }
+
+/* The bakery displays use a cream, mint and peach board with a dark teal summary. */
+.production-overview {
+  color-scheme: light;
+  --board-bg: #effbf7;
+  --board-surface: #fffffff0;
+  --board-line: #d5e6df;
+  --board-ink: #12352d;
+  --board-muted: #49665d;
+  --board-accent: #df5b23;
+  background: linear-gradient(125deg, #fffdf8 0%, var(--board-bg) 54%, #fff2e6 100%);
+  border: 1px solid var(--board-line);
+}
+.production-overview .overview {
+  padding: clamp(13px, 2vw, 26px);
+  border: 0;
+  border-radius: 16px;
+  color: #fffdf7;
+  background: linear-gradient(112deg, #0c3d33, #0d493c 56%, #123c33);
+}
+.production-overview [data-board="date"],
+.production-overview .overview .metrics span { color: #c7eade; }
+.production-overview .overview .metrics > div {
+  border-color: #ffffff38;
+  background: #ffffff14;
+}
+.production-overview .connection { background: #ffffff20; color: #f5fff9; }
+.production-overview .connection[data-level="live"] { background: #dcf8ef; color: #08745f; }
+.production-overview .connection[data-level="live"]::before {
+  content: "";
+  display: inline-block;
+  width: .45em;
+  height: .45em;
+  margin-right: .55em;
+  vertical-align: .12em;
+  border-radius: 50%;
+  background: #08745f;
+}
+.production-overview .connection[data-level="warning"] { background: #ffe4d5; color: #903b17; }
+.production-overview .batch-card {
+  --pill-bg: #edf2ef;
+  --pill-text: #395448;
+  --pill-accent: #dbe9e1;
+  box-shadow: 0 6px 19px #153a2f0b;
+}
+.production-overview [data-status="active"] {
+  --pill-bg: #dcf8ef;
+  --pill-text: #086754;
+  --pill-accent: #bbeee0;
+  border-color: #91dfcd;
+}
+.production-overview [data-status="pack"] { --pill-bg: #ffe4d5; --pill-text: #903b17; --pill-accent: #ffd0b3; }
+.production-overview [data-status="counted"] { --pill-bg: #fff0c9; --pill-text: #704b13; --pill-accent: #ffe4a5; }
+.production-overview [data-status="synced"] { --pill-bg: #d9f3e4; --pill-text: #126039; --pill-accent: #ace5c1; }
+.production-overview [data-status="review"] { --pill-bg: #fce6e6; --pill-text: #8a2b38; --pill-accent: #f7c8ca; }
+.production-overview .photo { background: #f3efe5; }
+.production-overview .lot { color: #934817; }
+
+.kitchen-history-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 3vw, 28px);
+  max-width: 54rem;
+}
+.kitchen-history-card h2 { margin: 0 0 8px; font-size: 22px; }
+.kitchen-history-card p { color: var(--text-dim); margin: 8px 0; }
+.kitchen-history-card [hidden] { display: none; }
+.kitchen-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 18px 0;
+}
+.kitchen-history-actions label { display: grid; gap: 5px; font-weight: 700; }
+.kitchen-history-actions select,
+.kitchen-history-actions a,
+.kitchen-history-actions button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.kitchen-history-actions select { color: var(--text); background: var(--card); }
+.kitchen-history-actions a,
+.kitchen-history-actions button {
+  display: inline-flex;
+  align-items: center;
+  background: var(--blue-dark);
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+}
+.kitchen-history-actions a[hidden],
+.kitchen-history-actions button[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .production-overview [data-status="active"] .pill { animation: packing-in-progress 1.8s ease-in-out infinite; }
+}
+@keyframes packing-in-progress {
+  50% { box-shadow: 0 0 0 4px #19c89125; }
+}
