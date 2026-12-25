@@ -286,3 +286,32 @@ body.production-home #tabs { padding-top: 12px; }
 @keyframes packing-in-progress {
   50% { box-shadow: 0 0 0 4px #19c89125; }
 }
+.kitchen-history-actions input {
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.history-station { border-top: 1px solid var(--board-line, #d5e6df); padding: 16px 0 5px; }
+.history-station h3, .history-meal h4 { margin: 0; }
+.history-meals { display: grid; gap: 8px; }
+.history-meal { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: #fafcfb; }
+.history-meal-heading, .history-meal li { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.history-meal small { color: var(--text-dim); }
+.history-meal ul { list-style: none; padding: 0; margin: 7px 0 0; }
+.history-meal li { border-top: 1px solid #e2ece6; padding: 7px 0 3px; }
+.history-status { border-radius: 999px; background: #edf2ef; color: #395448; padding: 3px 8px; font-size: 12px; font-weight: 750; }
+.history-status[data-status="done"] { background: #d9f3e4; color: #126039; }
+.history-status[data-status="in-progress"] { background: #fff0c9; color: #704b13; }
+.food-safety-plan { margin: 0 0 20px; color: var(--text); }
+.food-safety-plan h2 { margin: 0 0 8px; }
+.food-safety-review { padding: 11px 14px; border-left: 4px solid #86560b; background: #fff4d8; color: #563f15; }
+.food-safety-chapter { margin: 8px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.food-safety-chapter summary { padding: 11px 14px; color: var(--blue-dark); font-weight: 750; cursor: pointer; }
+.food-safety-content { padding: 0 14px 12px; overflow-x: auto; }
+.food-safety-content table { border-collapse: collapse; min-width: 520px; font-size: 14px; }
+.food-safety-content td, .food-safety-content th { text-align: left; vertical-align: top; padding: 8px; border: 1px solid var(--border); }
+.food-safety-content th { background: var(--blue-tint); }
+.food-safety-content a { color: var(--blue-dark); }
+#islandia-food-safety { scroll-margin-top: 95px; }

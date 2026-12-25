@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Hummus Fit Production Hub</title>
-<link rel="stylesheet" href="./packaging-tv.css?v=history-20261225">
+<link rel="stylesheet" href="./packaging-tv.css?v=records-20261225">
 <style>
   :root{
     /* Brand palette, sampled directly from the myhummusfit.com logo and
@@ -382,7 +382,7 @@
     <button data-view="compliance">HACCP &amp; Compliance</button>
     <button data-view="kitchen-history">Kitchen History</button>
     <button data-view="help">Request Help<span class="count" id="cntHelp">0</span></button>
-    <button data-view="training">Training</button>
+    <button data-view="training">Training &amp; SOP</button>
   </nav>
 
   <main>
@@ -490,17 +490,15 @@
     <section class="view" id="view-kitchen-history" aria-labelledby="kitchen-history-heading">
       <div class="view-title" id="kitchen-history-heading">Kitchen Station History</div>
       <div class="kitchen-history-card">
-        <h2>Previous cook days</h2>
-        <p>Open the cook date to see each kitchen station’s duties, start and completion times, and recorded status for each meal.</p>
         <div class="kitchen-history-actions">
-          <label>Cook date
-            <select data-history="dates" disabled><option>Loading available dates…</option></select>
-          </label>
-          <a data-history="open" target="_blank" rel="noopener noreferrer" hidden>Open all stations for this date</a>
+          <label>Cook date <select data-history="dates" disabled><option>Loading dates…</option></select></label>
+          <label>Kitchen station <select data-history="station" disabled><option value="">All stations</option></select></label>
+          <label>Find meal or duty <input type="search" data-history="search" disabled></label>
           <button data-history="retry" type="button" hidden>Retry</button>
         </div>
         <p data-history="notice" role="status"></p>
-        <p>The archive uses the cook date and opens with your Google Sheets access.</p>
+        <div data-history="results"></div>
+        <p><a data-history="open" target="_blank" rel="noopener noreferrer" hidden>Open original station archive</a></p>
       </div>
     </section>
 
@@ -521,7 +519,7 @@
         </article>
         <article class="compliance-card">
           <h2>Islandia HACCP and SOP drafts</h2>
-          <a href="#haccp">Open the full packaging SOP &amp; HACCP draft</a>
+          <a href="#haccp">Open the Islandia HACCP and SOP draft</a>
           <p>For review. Follow the site’s approved procedures and limits during production.</p>
           <details><summary>Receiving, cooking and cooling</summary>
             <ol><li>Connect the ingredient lots to the finished batch.</li><li>Record the station, actual times, observed values, units and instrument.</li><li>Identify any affected lot and record the deviation and disposition.</li></ol>
@@ -538,10 +536,219 @@
 
     <!-- TRAINING VIEW -->
     <section class="view" id="view-training">
-      <div class="view-title">Training Reference <span class="hint">Shift checklist + full SOPs</span></div>
+      <div class="view-title">Training &amp; SOP <span class="hint">Islandia food safety and shift procedures</span></div>
+      <section id="islandia-food-safety" class="food-safety-plan" aria-labelledby="islandia-food-safety-title">
+        <h2 id="islandia-food-safety-title">Islandia HACCP and food safety plan</h2>
+        <p class="food-safety-review"><strong>Validation draft.</strong> Use the facility’s current approved procedures and limits. Product-specific validation, applicable approvals, and plant sign-off are required for release decisions.</p>
+        <details class="food-safety-chapter" open><summary>1. Jurisdiction and ownership</summary><div class="food-safety-content"><p>Management reports an Islandia Article 20-C license. Attach the current issued license, legal operator, facility address, approved activities and inspection correspondence. Obtain a written jurisdiction and exemption determination by SKU and sales channel, including warehouse, retail, wholesale and interstate distribution. Confirm which meat and poultry products require FSIS inspection and verify the applicable grant and establishment number before representing any product as USDA inspected. An establishment making both FDA- and FSIS-regulated products needs to apply the relevant rules to each activity. Determine separately whether fish and fishery products require Seafood HACCP and whether shared activities fall within FDA preventive controls or an exemption.</p>
+<p>For MAP or vacuum packaging, attach NYSDAM’s product and process approvals or written determination, the relevant scheduled processes and any variance. The department’s retail ROP request and separate processing-variance process have different scopes. Obtain direction specific to Islandia’s products, processing and distribution. Attach the permitted storage, distribution and dating conditions to each product family. A 20-C license and a seal check do not establish a use-by date or an approved MAP process.</p>
+<p>Assign the plant manager as accountable owner. Name a food-safety lead and backup, a trained HACCP author and reassessor, a packaging lead, a receiving and cold-chain lead, a sanitation lead and a recall coordinator. Record who may place and clear holds, who reviews records before shipment, and who contacts the applicable agency. Have the responsible establishment individual sign and date the approved version at adoption and the applicable changes or reassessment. File training credentials and retain superseded versions.</p>
+<p><a href="https://agriculture.ny.gov/food-business-licensing">NYSDAM licensing and process review</a> · <a href="https://agriculture.ny.gov/food-safety/processing-variance-request-form">NYSDAM processing variance</a> · <a href="https://www.ecfr.gov/current/title-9/chapter-III/subchapter-E/part-417">9 CFR Part 417</a> · <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-117">21 CFR Part 117</a> · <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-123">21 CFR Part 123</a></p>
+</div></details>
+<details class="food-safety-chapter"><summary>2. Product families and process flow</summary><div class="food-safety-content"><p>The working product register covers the kitchen’s recorded stations and <strong>planning yields</strong>. It connects available recipe notes to the product named on the station schedule. Validate the actual full formulation and subingredients, SKU and label revision, actual yield, maximum load, portion thickness, package type, distribution, intended use and consumers for each family. Record whether a meal is ready to eat or requires a consumer lethality step. A warming instruction alone does not establish the latter. Confirm market and handling instructions, including how susceptible consumers are addressed.</p>
+<table>
+<thead>
+<tr>
+<th>Family to review</th>
+<th>Islandia examples or recorded methods</th>
+<th>Evidence to establish before sign-off</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cooked poultry</td>
+<td>Olympian Chicken Gyro Bowl uses an oven chicken duty, stove jasmine rice and chilled feta/tzatziki duties. Baja Chicken Tacos has filet prep and grill duties.</td>
+<td>Actual cut/thickness, appliance, maximum load, cold spot, time and temperature, post-cook handling and cooling profile. Validate components individually where they differ.</td>
+</tr>
+<tr>
+<td>Cooked whole-muscle and formed meat</td>
+<td>Steak bites and steak tips have raw prep plus a grill or other cook duty. Confirm ground and formed foods such as meatloaf and meatballs separately.</td>
+<td>Verify whole-muscle versus tenderized, injected or ground specifications, process parameters and cooling studies.</td>
+</tr>
+<tr>
+<td>Cooked starches, vegetables and breakfast components</td>
+<td>Stove, oven and Holbrook Support duties include rice, pasta, potatoes and vegetables. Review toast and egg-containing items separately.</td>
+<td>Validate cooling by vessel and load. Trace incoming Holbrook components with the receiving lot, dispatch and receiving temperatures, time records and review.</td>
+</tr>
+<tr>
+<td>Chilled assembly, sauces, salads and wraps</td>
+<td>Cold assembly and post-cook additions, including feta, tzatziki, creamy dressings and toppings.</td>
+<td>Approved ready-to-eat inputs and shelf windows, ingredient lot links, exposure controls, segregation, allergen changeovers and post-lethality sanitation.</td>
+</tr>
+<tr>
+<td>Seafood</td>
+<td>Separate oven or Main Kitchen cod and salmon routes in the station register.</td>
+<td>Document species, history of temperature control, actual packaging method, Seafood HACCP applicability, and any product-specific MAP approval.</td>
+</tr>
+</tbody></table>
+<p><strong>Draft flow to verify on the floor:</strong> approved sourcing → receipt and ingredient lot assignment → segregated cold/dry storage → thaw or staging as applicable → raw prep → cook where applicable → stabilization and cooling → protected chilled hold or approved component transfer → chilled assembly with traced additions → MAP or conventional package according to SKU → label and code verification → hold/release review → refrigerated storage and dispatch → store or customer delivery. Cold-assembly inputs enter at chilled hold or assembly. Document rework, holds, waste, changes in facility and transfers as separate branches. Walk the line at normal and worst-case loads, validate the actual flow with the team, and sign the dated diagram.</p>
+</div></details>
+<details class="food-safety-chapter"><summary>3. Hazard analysis and control decisions</summary><div class="food-safety-content"><p>The table identifies hazards and proposed control locations. The HACCP team must make and document each SKU-family decision about hazards reasonably likely to occur, the rationale for exclusions, which prerequisite programs support the decision, and whether each control belongs in HACCP or a separate applicable preventive-control program.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Biological, chemical and physical hazards to address</th>
+<th>Proposed control and evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Receiving and storage</td>
+<td>Pathogens and temperature abuse, species-specific seafood hazards, undeclared allergens, supplier or packaging defects, chemical contamination and foreign material</td>
+<td>Approved vendors and specifications, ingredient and subingredient labels, receiving temperatures as required, lot identity, visual condition, segregation, and rejected-lot log. Verify applicable supplier regulatory status.</td>
+</tr>
+<tr>
+<td>Raw prep and staging</td>
+<td>Cross-contamination, exposure time, allergen cross-contact, sanitizer residues and fragments</td>
+<td>Separate raw and ready-to-eat areas and utensils, control exposure time, inventory labeled totes, inspect equipment, and implement pre-op/operating sanitation and changeover controls.</td>
+</tr>
+<tr>
+<td>Heat treatment</td>
+<td>Survival of pathogens in poultry, ground meat, steak, eggs or seafood</td>
+<td>Candidate cook CCP for affected products. Establish a separate supported schedule for each relevant family, including dwell time, loading and other critical parameters where applicable.</td>
+</tr>
+<tr>
+<td>Stabilization and cooling</td>
+<td>Growth of <em>C. perfringens</em> and other spore-formers, including <em>B. cereus</em> in cooked starches, and time abuse</td>
+<td>Candidate cooling CCP. Study worst-case loads, container depth, chilling equipment and cold spots. Take actual product readings across the approved cooling profile, including any transfer delay.</td>
+</tr>
+<tr>
+<td>Chilled hold, transfer and assembly</td>
+<td>Growth from time/temperature abuse, post-lethality <em>Listeria</em> contamination, allergen cross-contact and mishandled rework</td>
+<td>Approved hold clock and cold chain, hygienic zoning, process exposure limits, environmental monitoring as applicable, lot segregation, verified sanitation and documented disposition. Evaluate an appropriate FSIS Part 430 alternative for covered post-lethality exposed RTE meat and poultry.</td>
+</tr>
+<tr>
+<td>MAP sealing and storage</td>
+<td>Growth or toxin formation, including <em>C. botulinum</em> in reduced oxygen, incorrect gas/film/seal conditions and excessive shelf life</td>
+<td>Candidate MAP/hold CCPs depending on written analysis. Validate the whole system, including formulation barriers, gas, film/tray, seals, shelf-life basis, cold chain and worst-case distribution. Visual checks alone cannot establish barrier performance.</td>
+</tr>
+<tr>
+<td>Label and code</td>
+<td>Undeclared allergens, incorrect handling directions or date, lost traceability</td>
+<td>Allergen and label release control. Match complete formulation to label and SKU, perform line clearance and verify lot/date and handling text. Decide under the applicable framework whether this is a CCP or another documented control.</td>
+</tr>
+<tr>
+<td>Foreign material and dispatch</td>
+<td>Metal or other physical fragments, cold-chain loss, misdirected or held product sent out</td>
+<td>Determine equipment and hazard significance. Validate detection if relied upon. Review actual limits and holds before release, then reconcile product, quantity, lots, destination and cold-chain evidence.</td>
+</tr>
+</tbody></table>
+<p><a href="https://fsistraining.fsis.usda.gov/pluginfile.php/17041/mod_resource/content/2/Appendix-A%20.pdf">FSIS cooking guidance</a> · <a href="https://fsistraining.fsis.usda.gov/pluginfile.php/17042/mod_resource/content/2/Appendix-B.pdf">FSIS stabilization guidance</a> · <a href="https://www.ecfr.gov/current/title-9/chapter-III/subchapter-E/part-430">9 CFR Part 430</a> · <a href="https://www.fda.gov/files/food/published/Fish-and-Fishery-Products-Hazards-and-Controls-Guidance-Chapter-13-Download.pdf">FDA seafood ROP guidance</a></p>
+</div></details>
+<details class="food-safety-chapter"><summary>4. Draft control sheets</summary><div class="food-safety-content"><p>Critical limits, numeric acceptance ranges, sample locations and monitoring frequencies require signed product-specific support and in-plant validation. Copy the approved values into the controlled plan and log version before using the logs for release decisions.</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Proposed monitoring and record</th>
+<th>Deviation and verification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cook</td>
+<td>Cook records meal/recipe version, component and lot, appliance, load, probe and measurement point, actual product temperature, dwell, timestamps and operator. Measure at the validated cold spot at the approved frequency.</td>
+<td>Hold the affected lot and assess the full cook evidence. Apply only documented authorized disposition. Reviewer checks the record, observes monitoring, verifies probe calibration and confirms the actual process matches validation.</td>
+</tr>
+<tr>
+<td>Cooling</td>
+<td>Cooling operator links the cook lot to chilling equipment and container and logs actual clock time and product readings from cooling start through each approved checkpoint and final condition.</td>
+<td>Hold affected lots if readings are missing or outside the approved profile. Preserve actual log and assess product disposition. Verify thermometer checks, scheduled observations and applicability of worst-case cooling evidence.</td>
+</tr>
+<tr>
+<td>Exposed chilled assembly and hold</td>
+<td>Record source lot, opening time, exposure start/end, measured product temperatures as required, chill destination and component-to-finished-lot mapping.</td>
+<td>Hold exposed lots and link other affected food or areas. Review exposure and sanitation evidence. Verify records and environmental-monitoring response under the signed program.</td>
+</tr>
+<tr>
+<td>MAP, package integrity and date</td>
+<td>Verify SKU, sealer setup, approved gas and material lots, sample identity, actual approved seal and atmosphere measurements, receipt of compliant results and use-by rule version. Record changeovers, restarts and sampling per approval.</td>
+<td>Stop, contain all affected trays since the last satisfactory verified check, reconcile inventory and correct process before restart. Verify instrument function, equipment settings, process authority support and independent lot review.</td>
+</tr>
+<tr>
+<td>Label and allergen release</td>
+<td>Record formulation and label revisions, ingredient changes, clear line and correct first tray, approved repeat checks, label reconciliation and actual packed lot code.</td>
+<td>Hold physical and system inventory for any uncertain or mismatched label. Trace back to the last satisfactory check, evaluate distributed product and escalate if a recall assessment is needed. Independently verify label against recipe and actual supplier lots.</td>
+</tr>
+<tr>
+<td>Dispatch</td>
+<td>Review actual pack lot/quantity, approved date and handling text, temperature and cold-chain records as applicable, hold and disposition log, signed release and destination.</td>
+<td>Stop dispatch if documentation, limits or release approval are missing. Record who made the disposition and review the complete lot history before distribution.</td>
+</tr>
+</tbody></table>
+<p><strong>Validation:</strong> Attach scientific support and actual in-plant evidence for each control. Record challenge or shelf-life work as required by the process authority, performance qualification, calibration certificates and monitoring instructions. Reassess at least annually where Part 417 applies and whenever formulation, suppliers, equipment, process, packing, dating, distribution, consumers or relevant hazards change. Under §417.5, capture actual values at the time of the event, identify and sign or initial each entry, and complete signed pre-shipment review. Where the FSIS rule applies, keep monitored records at least one year for refrigerated product or two years for frozen, preserved or shelf-stable product and follow its retrieval requirements. Confirm other applicable and stricter retention obligations with the responsible authority.</p>
+</div></details>
+<details class="food-safety-chapter"><summary>5. Allergen and label SOP</summary><div class="food-safety-content"><p>Train receiving, production, packing and QA to recognize <strong>milk, egg, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans and sesame</strong>. Identify the applicable fish or crustacean species and tree nut type under the relevant labeling rules. Verify the FDA and FSIS ingredient-label rules separately. For FDA-regulated products, apply allergen-source declarations as required. For FSIS products, verify full ingredient declarations and any voluntary Contains statement against the formulation and applicable label requirements.</p>
+<ol>
+<li><strong>Receive and verify.</strong> Match supplier, product code, current specification, ingredient and subingredient declaration, allergen statement and delivered lot. Quarantine unidentified or unexpectedly substituted ingredients for QA review.</li>
+<li><strong>Maintain the SKU matrix.</strong> Use complete controlled formulations and supplier records for composite ingredients, dressings, marinades, sauces, seasoning blends, breads, oils and rework. Verify the printed label against the actual formula and approved revision. A recipe note or menu name alone cannot establish allergen absence. Tag every recipe change and expired supplier document for review.</li>
+<li><strong>Prevent cross-contact.</strong> Identify and segregate allergens in storage and at the line, use designated utensils where needed, manage exposed product and ingredient dust, and schedule to reduce changeovers. Clear product, labels and rework from the line. Follow the approved cleaning method and verify effectiveness before restart. Follow rules for gloves and handwashing. Permit rework only under the approved formula, allergen and traceability rules.</li>
+<li><strong>Control labels.</strong> Reconcile old labels and new label stock, verify the first tray and prescribed repeats, and compare the lot, date, SKU and complete declaration. For a wrong or uncertain label, stop, identify and hold product back to the last verified check, notify QA, record disposition and assess any distributed lots.</li>
+<li><strong>Train by role.</strong> Have staff demonstrate a supplier-label check, a changeover, a label match, and a hold and escalation. Record name, role, trainer, date, procedure revision, demonstration result and retraining.</li>
+</ol>
+<p><a href="https://agriculture.ny.gov/food-safety/food-safety-modernization-act">NYSDAM Food Safety Modernization Act</a> · <a href="https://www.fda.gov/food/food-allergensgluten-free-guidance-documents-regulatory-information/frequently-asked-questions-food-allergen-labeling-guidance-industry">FDA allergen guidance</a> · <a href="https://ask.fsis.usda.gov/article/askFSIS-Public-Q-A-Allergen-Questions-Answers">FSIS allergen controls</a> · <a href="https://ask.fsis.usda.gov/article/How-do-you-know-if-a-food-contains-a-major-allergen">FSIS ingredient declarations</a></p>
+</div></details>
+<details class="food-safety-chapter"><summary>6. Sanitation, hold, traceability and recall SOPs</summary><div class="food-safety-content"><ul>
+<li><strong>Pre-op and operational sanitation.</strong> Assign a responsible role and frequency for each station and line. Document safe disassembly, soil removal, wash/rinse/sanitize procedures, approved chemicals and their label conditions, food-contact inspection, verification method, action and restart decision. Check high-risk contact surfaces, tools, coolers, carts and handling between raw and ready-to-eat operations. Keep daily pre-op and operational records and corrective actions. Follow approved isolation and lockout procedures for maintenance.</li>
+<li><strong>Post-lethality environmental monitoring.</strong> Define zones, sites, organisms, frequency, response, product hold/disposition and verification in the approved program as applicable. Document positive-result investigation, intensified sanitation or resampling as required, trends and decisions by designated leads. Keep swab and product records linked to affected shifts and lots.</li>
+<li><strong>Hold and corrective action.</strong> Record reason, precise affected interval, product/lot, quantity, responsible employee, physical location and inventory hold, corrective action, disposition and QA sign-off. Determine the cause, restore control, prevent recurrence and protect affected product from release. Preserve original observations and identify any amendment, time, author and rationale. Unforeseen hazards require evaluation and reassessment under the applicable plan.</li>
+<li><strong>Traceability and recall.</strong> Keep supplier lots, cook/cooling lots, component/finished lots, packaging runs, label versions, quantities, ship destinations, records and contacts linked. Keep written procedures for decision and notification, product segregation, collection, reconciliation, effectiveness checks and final disposition. Run a mock trace using an actual lot and account for material received, produced, shipped, on hold and destroyed. Where FSIS applies, verify the 24-hour notification obligation in 9 CFR 418.2 and written procedures in §418.3. Confirm FDA/NY and customer notification obligations under the applicable authority.</li>
+<li><strong>Daily and inspection records.</strong> Keep current approved plans, jurisdiction determination, license, supplier specs, CCP/verification records, sanitation and training records, deviations, hold/release, cold-chain and recall records accessible. The KDS station archive shows operation status. Use the compliance observation and independent review records as food-safety evidence.</li>
+</ul>
+<p><a href="https://www.ecfr.gov/current/title-9/chapter-III/subchapter-E/part-416">9 CFR Part 416</a> · <a href="https://www.ecfr.gov/current/title-9/chapter-III/subchapter-E/part-417">9 CFR Part 417</a> · <a href="https://www.ecfr.gov/current/title-9/chapter-III/subchapter-E/part-418">9 CFR Part 418</a></p>
+</div></details>
+<details class="food-safety-chapter"><summary>7. Inspection readiness evidence to close</summary><div class="food-safety-content"><table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Evidence needed</th>
+<th>Assigned role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Facility and jurisdiction</td>
+<td>Current Islandia 20-C license, approved activities, responsible regulator by product and channel, and applicable inspection grant or documented exemption</td>
+<td>Plant manager and regulator</td>
+</tr>
+<tr>
+<td>MAP and shelf life</td>
+<td>Written product/process approvals, process-authority report and authorized dating premise, equipment model, supplier gas certificate, film/tray specs, seal and atmosphere verification, and cold-chain limits</td>
+<td>QA, packaging lead and process authority</td>
+</tr>
+<tr>
+<td>Formulation and allergens</td>
+<td>Active SKU list, controlled recipes including every component and subingredient, supplier specifications, reviewed allergen matrix and exact current labels</td>
+<td>QA and purchasing</td>
+</tr>
+<tr>
+<td>In-plant validation</td>
+<td>Verified flow, location-specific capacity and worst-case load studies, cook/cool and hold data, process parameters and calibration evidence</td>
+<td>HACCP lead and operations</td>
+</tr>
+<tr>
+<td>Routine evidence</td>
+<td>Signed production and sanitation logs, environmental monitoring where applicable, corrective actions and pre-shipment review for recent actual lots</td>
+<td>QA and sanitation</td>
+</tr>
+<tr>
+<td>Trace and readiness</td>
+<td>Practical recall test, current responsible personnel and training sign-offs, retention/retrieval test and on-floor internal audit</td>
+<td>Plant manager and QA</td>
+</tr>
+</tbody></table>
+<p>Confirm the supplier gas certificate, approved composition, settings, packaging specifications and applicable dating requirements before releasing a MAP lot.</p>
+<h3>Blank records for controlled implementation</h3>
+<ul>
+<li><strong>Batch and lot control:</strong> Date/time, component and finished SKU, source lots, recipe/label revision, station, equipment, actual quantity/yield, operator, output lot, destination.</li>
+<li><strong>CCP record:</strong> Lot, process/version, operation, approved limits reference, actual values and times, measurement location, instrument, initials, review, linked deviation.</li>
+<li><strong>Changeover and label check:</strong> Old/new SKU, previous allergen set, cleaning and clearance, verified incoming supplier/label revisions, first correct tray, repeat check, quantities, initials and QA review.</li>
+<li><strong>Hold and release:</strong> Lot and affected interval, quantity and location, reason, physical and system containment, investigation, corrective action, approved disposition, reviewer/date and shipment permission.</li>
+<li><strong>Sanitation and calibration:</strong> Equipment, condition, cleaning/verification or instrument standard, actual reading/result, correction, time, operator and reviewer.</li>
+<li><strong>Training and recall exercise:</strong> Role and edition, exercise lot, date, observed result, reconciliation, deficiencies, corrective action, follow-up reviewer.</li>
+</ul>
+</div></details>
+      </section>
       <div id="trainingList"></div>
       <div class="settings-section">
-        <h3 id="haccp-reference">📦 Packaging &amp; Machine Crew — Full SOP &amp; HACCP Plan</h3>
+        <h3 id="haccp-reference">Packaging &amp; Machine Crew Reference</h3>
         <div class="sop-disclaimer">⚠ <strong>Draft, not validated.</strong> Written from general food-packaging best practices — not yet checked against your real equipment, suppliers, or shelf-life data. Have your food-safety lead (or PCQI/HACCP-trained team member) review and sign off on this — especially section 18 — before treating it as your official plan for an inspection.</div>
         <div id="sopPackagingList"></div>
       </div>
@@ -838,7 +1045,7 @@
         "Place the filled tray squarely on the loading tray — off-center trays cause incomplete seals and film jams.",
         "Run ONE test tray at the start of every meal changeover. Pull it back off the line and inspect the seal (section 7) before letting product run through unattended.",
         "Keep hands, utensils, and loose sleeves clear of the seal head and conveyor at all times — never reach into the machine while it is cycling.",
-        "If the machine jams: hit the STOP/E-STOP first, then clear the jam. Never clear a jam on a machine that is still running.",
+        "If the machine jams, stop it and notify the shift lead. Only authorized personnel may clear a jam under the approved energy-isolation procedure.",
         "Watch for film that is feeding crooked, wrinkling, or running low — pause and fix it before it produces a bad seal, don't wait for a full bad tray to come out."
       ]
     },
@@ -860,7 +1067,7 @@
       title:"6. Allergen Control & Cross-Contact Prevention",
       steps:[
         "Confirm the label's allergen statement matches the actual recipe for that batch — a label mismatch on an allergen is one of the most serious mistakes this department can make.",
-        "Run allergen-containing meals (dairy, egg, tree nut, etc. per your ingredient list) in a dedicated block where possible, and never let a non-allergen meal run immediately after an allergen meal without a full wipe-down of the tray-loading surface and conveyor first.",
+        "Sequence products by verified allergen profile. Complete the approved allergen changeover cleaning, verify its effectiveness, and clear ingredients, trays and labels before restarting.",
         "Never reuse a tray, utensil, or glove between an allergen meal and a non-allergen meal without a full changeover clean.",
         "If a wrong label is discovered AFTER product has already been packaged, stop, do not release the tray, and flag the shift lead immediately — this is a hold-and-review situation, not a \"just relabel it\" situation.",
         "Keep the current, department-approved allergen list posted at the station — recipes and allergens change, memory doesn't get updated automatically."
@@ -886,7 +1093,7 @@
         "If your line has a metal detector or checkweigher, every tray must pass through it — no tray gets hand-carried around the detector, ever, for any reason.",
         "Verify the detector against your certified test wands (Fe/Non-Fe/Stainless) at the start of shift and after every changeover — record pass/fail. If it fails to reject a test wand, stop the line and flag for maintenance immediately.",
         "Any tray rejected by the detector goes into a clearly marked hold bin — never back onto the line without root-cause review.",
-        "If there is currently no metal detector on this line, foreign-material control depends entirely on the visual seal/label inspection in section 7 and on equipment maintenance (section 14) — treat those steps as your primary defense and hold this section's checks as the plan for when a detector is installed.",
+        "Use the foreign-material controls documented in the approved hazard analysis. Visual seal inspection does not verify the absence of internal metal or other foreign material.",
         "Log detector test results and any rejections — this is exactly the kind of record a food safety inspection will ask to see."
       ]
     },
@@ -2761,7 +2968,7 @@
       switchView("training");
       state.sopOpen["sop-haccp"] = true;
       renderTrainingView();
-      document.getElementById("haccp-reference").scrollIntoView();
+      document.getElementById("islandia-food-safety").scrollIntoView();
     }
   }
   window.addEventListener("hashchange", openHubLink);
@@ -2971,6 +3178,6 @@
 })();
 </script>
 <script src="./packaging-tv.js?v=history-20261225" defer></script>
-<script src="./kitchen-history.js?v=history-20261225" defer></script>
+<script src="./kitchen-history.js?v=records-20261225" defer></script>
 </body>
 </html>
