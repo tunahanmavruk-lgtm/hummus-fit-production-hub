@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Hummus Fit Production Hub</title>
+<link rel="stylesheet" href="./packaging-tv.css">
 <style>
   :root{
     /* Brand palette, sampled directly from the myhummusfit.com logo and
@@ -325,7 +326,7 @@
   table.sop-haccp-table td:first-child, table.sop-haccp-table td:nth-child(2){ font-weight:700; }
 </style>
 </head>
-<body>
+<body class="production-home">
 <div id="app">
 
   <header>
@@ -386,8 +387,50 @@
   <main>
     <!-- PRODUCTION VIEW -->
     <section class="view active" id="view-production">
-      <div id="stationRaceBanner" style="margin-bottom:16px;"></div>
       <div id="productionGrid">
+        <section id="productionOverview" class="production-overview" aria-label="Packaging production overview">
+          <div class="overview">
+            <div class="overview-title">
+              <div><h2>Packaging</h2><p data-board="date"></p></div>
+              <p class="connection" data-board="connection" aria-live="polite">Connecting</p>
+            </div>
+            <div class="metrics" aria-label="Batch totals">
+              <div><strong data-board="planned">—</strong><span>Planned batches</span></div>
+              <div><strong data-board="counted">—</strong><span>Counted batches</span></div>
+              <div><strong data-board="synced">—</strong><span>Synced batches</span></div>
+            </div>
+          </div>
+          <div class="board-bar">
+            <h3>Meal batches</h3>
+            <span data-board="page-label"></span>
+          </div>
+          <div class="board" data-board="board" aria-label="Packaging batches">
+            <div class="board-empty">Loading the packaging list…</div>
+          </div>
+          <div class="board-footer" data-board="footer">
+            <a href="#stationGrid">Station details</a>
+            <div class="controls" data-board="controls" hidden>
+              <button type="button" data-board="previous" aria-label="Previous page">‹</button>
+              <button type="button" data-board="pause" aria-label="Pause automatic paging" aria-pressed="false">Pause</button>
+              <button type="button" data-board="next" aria-label="Next page">›</button>
+            </div>
+            <span data-board="refreshed"></span>
+          </div>
+          <template data-board="meal-card">
+            <article class="batch-card">
+              <div class="photo"><img alt="" decoding="async"></div>
+              <div class="meal-main">
+                <h4></h4>
+                <div class="meal-meta"><span class="station"></span><span class="lot" hidden></span></div>
+              </div>
+              <div class="meal-state">
+                <div class="pill"><b></b><span></span></div>
+                <div class="times"></div>
+              </div>
+            </article>
+          </template>
+        </section>
+        <div id="stationRaceBanner" style="margin-bottom:16px;"></div>
         <div id="needsAttentionSection" style="display:none; margin-bottom:20px;">
           <div class="view-title" style="color:var(--red);">⚠ Needs Attention <span class="hint">Stuck longer than expected — likely a missed End Time or Inventory entry</span></div>
           <div id="needsAttentionList"></div>
@@ -601,7 +644,7 @@
     // after 11pm, tomorrow's) gid automatically — the two gid fields above
     // become a manual fallback only, used if the API key is blank or the
     // lookup fails. Leave blank to keep the old fully-manual behavior.
-    sheetsApiKey: "AIzaSyAHBIKo3oCzeNzQu19UoNM2KfByy2OUMRs",
+    sheetsApiKey: "",
     // When true (and an API key is set), the dashboard walks back through
     // recent dated tabs in both sheets once per session, in the background,
     // and recomputes per-meal historical averages itself — no more manual
@@ -1398,7 +1441,26 @@
     d.setHours(0,0,0,0);
     return d;
   }
+  function defaultTabSource(sheetId){
+    if(sheetId === "1RPMZIlTlZtSXQYDb-cjGUbSeeamiHcYNCaV6DglGiJM") return "station";
+    if(sheetId === "1VSNtHtIN87bMrQlfFUPvaSQqGQWE9g6hAu0EgXAGVsU") return "inventory";
+    return null;
+  }
+  function canResolveTabs(){
+    return !!norm(config.sheetsApiKey) || !!(defaultTabSource(config.stationSheetId) && defaultTabSource(config.inventorySheetId));
+  }
+  var tabLookup = null;
   function fetchSheetTabs(sheetId, apiKey){
+    var source = defaultTabSource(sheetId);
+    if(!norm(apiKey) && source){
+      if(!tabLookup){
+        tabLookup = fetch("https://web-production-524d8.up.railway.app/api/packaging-tabs").then(function(response){
+          if(!response.ok) throw new Error("packaging tab lookup failed");
+          return response.json();
+        }).finally(function(){ tabLookup = null; });
+      }
+      return tabLookup.then(function(tabs){ return tabs[source]; });
+    }
     var url = "https://sheets.googleapis.com/v4/spreadsheets/" + sheetId
       + "?fields=sheets.properties(sheetId,title)&key=" + apiKey;
     return fetch(url).then(function(r){
@@ -1426,7 +1488,7 @@
     // Manual-gid mode (no API key) is a deliberate choice, not a missing
     // tab — never treat it as "no shift today".
     state.noShiftToday = false;
-    if(!norm(config.sheetsApiKey)){ return Promise.resolve(); }
+    if(!canResolveTabs()){ return Promise.resolve(); }
     var target = targetDateForNow();
     return Promise.all([
       fetchSheetTabs(config.stationSheetId, config.sheetsApiKey),
@@ -1548,7 +1610,7 @@
   }
 
   function refreshMealHistoryFromSheets(){
-    if(!config.autoRefreshHistory || !norm(config.sheetsApiKey) || state.historyRecomputeDone) return;
+    if(!config.autoRefreshHistory || !canResolveTabs() || state.historyRecomputeDone) return;
     state.historyRecomputeDone = true; // once per session, success or failure
     Promise.all([
       fetchSheetTabs(config.stationSheetId, config.sheetsApiKey),
@@ -1674,7 +1736,7 @@
      one rather than erroring.
   ============================================================ */
   function fetchPreppedAheadTomorrow(){
-    if(!norm(config.sheetsApiKey)) { state.preppedAhead = []; return Promise.resolve(); }
+    if(!canResolveTabs()) { state.preppedAhead = []; return Promise.resolve(); }
     var realToday = new Date(); realToday.setHours(0,0,0,0);
     var tomorrow = new Date(realToday); tomorrow.setDate(tomorrow.getDate()+1);
     // Once the main sync has itself rolled over to tomorrow's tab (past
@@ -1924,10 +1986,15 @@
   }
   function openModal(id){ document.getElementById(id).classList.remove("hidden"); }
   function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
+  function updateProductionHome(){
+    document.body.classList.toggle("production-home",
+      document.getElementById("view-production").classList.contains("active") && !state.activeStation);
+  }
   function switchView(name){
     document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
     document.getElementById("view-"+name).classList.add("active");
     document.querySelectorAll("nav#tabs button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-view") === name); });
+    updateProductionHome();
   }
   function stationsSorted(){
     return Object.keys(state.stations).concat(state.meals.map(function(m){ return m.station; }))
@@ -2294,12 +2361,14 @@
     state.activeStation = stNum;
     document.getElementById("productionGrid").style.display = "none";
     document.getElementById("productionPanel").style.display = "block";
+    updateProductionHome();
     renderStationPanel(stNum);
   }
   function closeStationPanel(){
     state.activeStation = null;
     document.getElementById("productionGrid").style.display = "block";
     document.getElementById("productionPanel").style.display = "none";
+    updateProductionHome();
   }
 
   /* ============================================================
@@ -2723,7 +2792,10 @@
     }
   });
 
-  document.getElementById("btnSync").addEventListener("click", syncNow);
+  document.getElementById("btnSync").addEventListener("click", function(){
+    syncNow();
+    document.getElementById("productionOverview").dispatchEvent(new Event("refresh"));
+  });
   document.getElementById("btnSettings").addEventListener("click", function(){
     var auto = computeAutoGoalAndRate();
     document.getElementById("cfgDailyGoal").value = config.dailyGoalOverride != null ? config.dailyGoalOverride : "";
@@ -2866,5 +2938,6 @@
   renderAll();
 })();
 </script>
+<script src="./packaging-tv.js" defer></script>
 </body>
 </html>

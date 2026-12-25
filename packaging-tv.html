@@ -3,60 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>Packaging TV | Hummus Fit</title>
-  <link rel="stylesheet" href="./packaging-tv.css">
-  <script src="./packaging-tv.js" defer></script>
+  <title>Hummus Fit Production Hub</title>
+  <script>
+    window.location.replace('./' + window.location.search);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=./"></noscript>
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <div class="brand-logo"><img src="./packaging-logo.png" alt="Hummus Fit"></div>
-      <span>Islandia</span>
-    </div>
-    <div class="clock"><time id="clock"></time><span>Eastern Time</span></div>
-  </header>
-  <main>
-    <section class="overview" aria-labelledby="title">
-      <div class="overview-title">
-        <div><h1 id="title">Packaging</h1><p id="date"></p></div>
-        <p id="connection" class="connection" aria-live="polite">Connecting</p>
-      </div>
-      <div class="metrics" aria-label="Batch totals">
-        <div><strong id="planned">—</strong><span>Planned batches</span></div>
-        <div><strong id="counted">—</strong><span>Counted batches</span></div>
-        <div><strong id="synced">—</strong><span>Synced batches</span></div>
-      </div>
-    </section>
-    <div class="board-bar">
-      <h2>Meal batches</h2>
-      <span id="page-label"></span>
-    </div>
-    <section id="board" class="board" aria-label="Packaging batches">
-      <div class="empty">Loading the packaging list…</div>
-    </section>
-  </main>
-  <footer>
-    <a href="./">Production Hub</a>
-    <div id="controls" class="controls" hidden>
-      <button id="previous" aria-label="Previous page">‹</button>
-      <button id="pause" aria-label="Pause automatic paging" aria-pressed="false">Pause</button>
-      <button id="next" aria-label="Next page">›</button>
-    </div>
-    <span id="refreshed"></span>
-  </footer>
-  <template id="meal-card">
-    <article class="meal">
-      <div class="photo"><img alt="" decoding="async"></div>
-      <div class="meal-main">
-        <h3></h3>
-        <div class="meal-meta"><span class="station"></span><span class="lot" hidden></span></div>
-      </div>
-      <div class="meal-state">
-        <div class="pill"><b></b><span></span></div>
-        <div class="times"></div>
-      </div>
-    </article>
-  </template>
+  <a href="./">Open the Production Hub</a>
 </body>
 </html>

@@ -1,8 +1,12 @@
+(() => {
 'use strict';
+
+const overview = document.getElementById('productionOverview');
+if (!overview) return;
 
 const ENDPOINT = 'https://web-production-524d8.up.railway.app/api/packaging-tv';
 const PHOTO_MANIFEST = './packaging-meal-photos.json';
-const section = id => document.getElementById(id);
+const section = id => overview.querySelector(`[data-board="${id}"]`);
 const logo = './packaging-logo.png';
 const requestedDate = new URLSearchParams(window.location.search).get('date');
 const layout = window.matchMedia('(orientation: landscape) and (min-width: 920px)');
@@ -30,12 +34,6 @@ function photoKey(name) {
   return name.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
 }
 
-function tick() {
-  const now = new Date();
-  section('clock').dateTime = now.toISOString();
-  section('clock').textContent = timeET.format(now);
-}
-
 function appendTime(el, label, value) {
   if (!value) return;
   const item = document.createElement('span');
@@ -54,7 +52,7 @@ function mealCard(row) {
     img.src = logo;
     img.classList.add('logo');
   }, { once: true });
-  card.querySelector('h3').textContent = row.name;
+  card.querySelector('h4').textContent = row.name;
   card.querySelector('.station').textContent = row.station ? 'Station ' + row.station : 'Station unassigned';
   if (row.carryover) {
     const lot = card.querySelector('.lot');
@@ -79,18 +77,19 @@ function mealCard(row) {
 function setConnection(text, level) {
   const el = section('connection');
   el.textContent = text;
-  el.dataset.live = level === 'live';
-  el.dataset.warning = level === 'warning';
+  el.dataset.level = level || '';
 }
 
 function calculatePageSize() {
-  const top = section('board').getBoundingClientRect().top;
-  const footer = section('controls').parentElement.getBoundingClientRect().height;
-  const bodyStyle = getComputedStyle(document.body);
-  const boardGap = parseFloat(getComputedStyle(section('board')).rowGap) || 0;
-  const available = window.innerHeight - top - footer - parseFloat(bodyStyle.paddingBottom) - parseFloat(bodyStyle.rowGap);
-  const card = layout.matches ? 82 : Math.min(144, Math.max(76, window.innerHeight * .073));
-  pageSize = Math.max(1, Math.floor((available + boardGap) / (card + boardGap))) * (layout.matches ? 2 : 1);
+  const boardElement = section('board');
+  if (!boardElement.getClientRects().length) return;
+  const top = boardElement.getBoundingClientRect().top + window.scrollY;
+  const footer = section('footer').getBoundingClientRect().height;
+  const padding = parseFloat(getComputedStyle(overview).paddingBottom);
+  const gap = parseFloat(getComputedStyle(boardElement).rowGap) || 0;
+  const available = window.innerHeight - top - footer - padding - 14;
+  const cardHeight = layout.matches ? 79 : Math.min(136, Math.max(74, window.innerHeight * .07));
+  pageSize = Math.max(2, Math.floor((available + gap) / (cardHeight + gap))) * (layout.matches ? 2 : 1);
 }
 
 function render() {
@@ -116,7 +115,7 @@ function render() {
   const list = section('board');
   if (!rows.length) {
     const empty = document.createElement('div');
-    empty.className = 'empty';
+    empty.className = 'board-empty';
     empty.textContent = connectionLost ? 'Unable to read the packaging sheets. Retrying automatically.'
       : board?.state === 'closed' ? 'No packaging scheduled.'
       : board ? 'Waiting for the Station Assignment list.' : 'Loading the packaging list…';
@@ -163,13 +162,18 @@ section('next').addEventListener('click', () => advance(1));
 section('pause').addEventListener('click', () => { paused = !paused; render(); });
 window.addEventListener('resize', render);
 window.addEventListener('online', refresh);
-setInterval(() => { if (!paused) advance(1); }, 14000);
+setInterval(() => { if (!paused && overview.getClientRects().length) advance(1); }, 14000);
 setInterval(refresh, 30000);
-setInterval(tick, 15000);
+overview.addEventListener('refresh', refresh);
+new ResizeObserver(() => {
+  const previous = pageSize;
+  calculatePageSize();
+  if (previous !== pageSize) render();
+}).observe(overview);
 
 fetch(PHOTO_MANIFEST).then(response => response.ok ? response.json() : {}).then(result => {
   photos = result;
   if (board) render();
 }).catch(() => {});
-tick();
 refresh();
+})();
